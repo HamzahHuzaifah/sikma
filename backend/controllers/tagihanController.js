@@ -1,6 +1,7 @@
 const { Op, fn, col } = require('sequelize');
-const { Lembaga, Tagihan, Santri, Transaksi } = require('../models');
+const { Lembaga, Tagihan, Santri, Transaksi, TagihanSantriExclusion } = require('../models');
 const { catatLog } = require('../utils/logger');
+const autoBilling = require('../utils/autoBilling');
 
 module.exports = {
   // Render Halaman Kelola Tagihan
@@ -59,7 +60,8 @@ module.exports = {
       const rawTagihans = await Tagihan.findAll({
         where: whereClause,
         include: [
-          { model: Lembaga, as: 'lembaga' }
+          { model: Lembaga, as: 'lembaga' },
+          { model: Santri, as: 'santri', attributes: ['id', 'nama'] }
         ],
         order: order,
         subQuery: false
@@ -190,10 +192,31 @@ module.exports = {
   apiGetUnpaidTagihan: async (req, res) => {
     try {
       const { lembagaId, santriId } = req.params;
+
+      // 1. Pastikan tagihan SPP dari awal tahun ajaran (Agustus) s/d bulan berjalan sudah dibuat
+      await autoBilling.generateMonthlySPP();
       
+      // 2. Ambil tagihan yang berlaku untuk lembaga ini:
+      // Baik tagihan global (santriId NULL) maupun tagihan khusus santri ini (santriId = santriId)
       const tagihans = await Tagihan.findAll({
-        where: { lembagaId }
+        where: {
+          lembagaId,
+          [Op.or]: [
+            { santriId: null },
+            { santriId: santriId }
+          ]
+        }
       });
+
+      // 3. Ambil daftar pengecualian (exclusion) tagihan untuk santri ini
+      const exclusions = await TagihanSantriExclusion.findAll({
+        where: { santriId: parseInt(santriId, 10) },
+        attributes: ['tagihanId']
+      });
+      const excludedTagihanIds = new Set(exclusions.map(e => e.tagihanId));
+
+      // 4. Filter keluar tagihan yang sudah dikecualikan / dihapus untuk santri ini
+      const activeTagihans = tagihans.filter(t => !excludedTagihanIds.has(t.id));
       
       const { Transaksi } = require('../models');
       const paidTransactions = await Transaksi.findAll({
@@ -217,19 +240,241 @@ module.exports = {
       });
 
       // Filter only tagihans that have remaining balance (sisa > 0)
-      const unpaidTagihans = tagihans.map(t => {
+      const unpaidTagihans = activeTagihans.map(t => {
         const terbayar = paidMap[t.id] || 0;
         const sisa = Number(t.nominal) - terbayar;
         return {
           ...t.toJSON(),
           terbayar,
-          sisa
+          sisa,
+          isKhususSantri: Boolean(t.santriId)
         };
       }).filter(t => t.sisa > 0);
       
       res.json(unpaidTagihans);
     } catch (error) {
+      console.error('Error apiGetUnpaidTagihan:', error);
       res.status(500).json({ error: error.message });
+    }
+  },
+
+  // API - Tambah Tagihan Manual (bisa khusus santri atau seluruh lembaga)
+  apiCreateManualTagihan: async (req, res) => {
+    try {
+      const { nama, nominal, lembagaId, santriId, keterangan, scope } = req.body;
+      
+      if (!nama || !nominal || !lembagaId) {
+        return res.status(400).json({ success: false, message: 'Nama tagihan, nominal, dan lembaga wajib diisi!' });
+      }
+
+      const cleanNominal = parseFloat(nominal);
+      if (isNaN(cleanNominal) || cleanNominal <= 0) {
+        return res.status(400).json({ success: false, message: 'Nominal harus lebih dari 0!' });
+      }
+
+      const parsedSantriId = santriId ? parseInt(santriId, 10) : null;
+      const targetSantriId = (scope === 'santri' && parsedSantriId) ? parsedSantriId : null;
+
+      // 1. Cek apakah tagihan dengan nama ini adalah tagihan lembaga yang sebelumnya pernah dihapus/dikecualikan untuk santri ini
+      if (parsedSantriId) {
+        const existingGlobal = await Tagihan.findOne({
+          where: {
+            nama: nama.trim(),
+            lembagaId: parseInt(lembagaId, 10),
+            santriId: null
+          }
+        });
+
+        if (existingGlobal) {
+          const deletedExclusion = await TagihanSantriExclusion.destroy({
+            where: {
+              santriId: parsedSantriId,
+              tagihanId: existingGlobal.id
+            }
+          });
+
+          if (deletedExclusion > 0) {
+            const s = await Santri.findByPk(parsedSantriId);
+            const currentUserId = req.session ? req.session.userId : null;
+            await catatLog(currentUserId, 'UPDATE', 'Tagihan Santri', `Memulihkan kembali tagihan "${nama}" untuk santri ${s ? s.nama : parsedSantriId}`);
+
+            return res.json({
+              success: true,
+              message: `Tagihan "${nama}" berhasil dipulihkan kembali ke daftar tagihan santri!`,
+              data: existingGlobal
+            });
+          }
+        }
+      }
+
+      // 2. Jika bukan memulihkan tagihan yang dikecualikan, buat tagihan baru
+      const newTagihan = await Tagihan.create({
+        nama: nama.trim(),
+        nominal: cleanNominal,
+        lembagaId: parseInt(lembagaId, 10),
+        santriId: targetSantriId,
+        keterangan: keterangan ? keterangan.trim() : (targetSantriId ? 'Tagihan manual khusus santri' : 'Tagihan manual lembaga')
+      });
+
+      let targetDesc = 'Semua Santri di Lembaga';
+      if (targetSantriId) {
+        const s = await Santri.findByPk(targetSantriId);
+        targetDesc = s ? `Santri: ${s.nama}` : `Santri ID ${targetSantriId}`;
+      }
+
+      const currentUserId = req.session ? req.session.userId : null;
+      await catatLog(currentUserId, 'INPUT', 'Tagihan Manual', `Membuat tagihan manual "${nama}" (Rp ${cleanNominal.toLocaleString('id-ID')}) untuk ${targetDesc}`);
+
+      return res.json({
+        success: true,
+        message: `Tagihan "${nama}" berhasil ditambahkan!`,
+        data: newTagihan
+      });
+    } catch (error) {
+      console.error('Error apiCreateManualTagihan:', error);
+      return res.status(500).json({ success: false, message: 'Gagal membuat tagihan: ' + error.message });
+    }
+  },
+
+  // API - Ambil opsi dan template tagihan untuk modal
+  apiGetTagihanModalOptions: async (req, res) => {
+    try {
+      const { lembagaId, santriId } = req.params;
+
+      // 1. Ambil tagihan global yang sedang dikecualikan/dihapus untuk santri ini
+      const exclusions = await TagihanSantriExclusion.findAll({
+        where: { santriId: parseInt(santriId, 10) },
+        include: [{ model: Tagihan, as: 'tagihan', attributes: ['id', 'nama', 'nominal'] }]
+      });
+
+      const excludedTagihans = exclusions
+        .map(e => e.tagihan)
+        .filter(Boolean)
+        .map(t => ({
+          id: t.id,
+          nama: t.nama,
+          nominal: parseFloat(t.nominal),
+          isRestore: true
+        }));
+
+      // 2. Dapatkan nominal referensi SPP untuk lembaga ini
+      const previousSPP = await Tagihan.findOne({
+        where: {
+          nama: { [Op.like]: 'SPP%' },
+          lembagaId: parseInt(lembagaId, 10),
+          santriId: null
+        },
+        order: [['createdAt', 'DESC']]
+      });
+      const sppNominal = previousSPP ? parseFloat(previousSPP.nominal) : 150000;
+
+      // 3. Generate template SPP untuk 1 tahun ajaran penuh (Juli s/d Juni)
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const curMonth = now.getMonth();
+      const startYear = curMonth >= 6 ? curYear : curYear - 1;
+      const nextYear = startYear + 1;
+
+      const sppMonths = [
+        { name: 'Juli', year: startYear },
+        { name: 'Agustus', year: startYear },
+        { name: 'September', year: startYear },
+        { name: 'Oktober', year: startYear },
+        { name: 'November', year: startYear },
+        { name: 'Desember', year: startYear },
+        { name: 'Januari', year: nextYear },
+        { name: 'Februari', year: nextYear },
+        { name: 'Maret', year: nextYear },
+        { name: 'April', year: nextYear },
+        { name: 'Mei', year: nextYear },
+        { name: 'Juni', year: nextYear }
+      ];
+
+      const sppTemplates = sppMonths.map(m => ({
+        nama: `SPP ${m.name} ${m.year}`,
+        nominal: sppNominal
+      }));
+
+      return res.json({
+        success: true,
+        excludedTagihans,
+        sppTemplates
+      });
+    } catch (error) {
+      console.error('Error apiGetTagihanModalOptions:', error);
+      return res.status(500).json({ success: false, error: error.message });
+    }
+  },
+
+  // API - Hapus / Kecualikan Tagihan untuk Santri Tertentu
+  apiRemoveTagihanSantri: async (req, res) => {
+    try {
+      const { tagihanId, santriId, alasan } = req.body;
+
+      if (!tagihanId || !santriId) {
+        return res.status(400).json({ success: false, message: 'Tagihan ID dan Santri ID wajib disertakan!' });
+      }
+
+      const parsedTagihanId = parseInt(tagihanId, 10);
+      const parsedSantriId = parseInt(santriId, 10);
+
+      const tagihan = await Tagihan.findByPk(parsedTagihanId);
+      if (!tagihan) {
+        return res.status(404).json({ success: false, message: 'Tagihan tidak ditemukan!' });
+      }
+
+      const santri = await Santri.findByPk(parsedSantriId);
+      const namaSantri = santri ? santri.nama : `ID ${parsedSantriId}`;
+
+      // Cek apakah santri ini sudah pernah membayar sebagian/lunas untuk tagihan ini
+      const { Transaksi } = require('../models');
+      const paidTx = await Transaksi.findOne({
+        where: {
+          santriId: parsedSantriId,
+          tagihanId: parsedTagihanId
+        }
+      });
+
+      if (paidTx) {
+        return res.status(400).json({ 
+          success: false, 
+          message: `Tagihan ini tidak dapat dihapus karena santri ${namaSantri} sudah pernah melakukan pembayaran pada tagihan ini!` 
+        });
+      }
+
+      const currentUserId = req.session ? req.session.userId : null;
+
+      // Jika tagihan ini adalah tagihan khusus santri ini (santriId terisi)
+      if (tagihan.santriId && tagihan.santriId === parsedSantriId) {
+        await tagihan.destroy();
+        await catatLog(currentUserId, 'HAPUS', 'Tagihan Santri', `Menghapus tagihan khusus "${tagihan.nama}" untuk santri ${namaSantri}`);
+        return res.json({
+          success: true,
+          message: `Tagihan khusus "${tagihan.nama}" berhasil dihapus dari santri ${namaSantri}.`
+        });
+      }
+
+      // Jika tagihan ini adalah tagihan global (santriId is null), buat pengecualian agar tidak ditagihkan ke santri ini
+      await TagihanSantriExclusion.findOrCreate({
+        where: {
+          santriId: parsedSantriId,
+          tagihanId: parsedTagihanId
+        },
+        defaults: {
+          alasan: alasan ? alasan.trim() : 'Dihapus manual / pengecualian oleh kasir (Human Error / Beasiswa)'
+        }
+      });
+
+      await catatLog(currentUserId, 'HAPUS', 'Pengecualian Tagihan', `Mengecualikan/menghapus tagihan "${tagihan.nama}" untuk santri ${namaSantri}. Alasan: ${alasan || 'Human Error / Pengecualian'}`);
+
+      return res.json({
+        success: true,
+        message: `Tagihan "${tagihan.nama}" berhasil dihapus dari daftar tagihan belum lunas santri ${namaSantri}.`
+      });
+
+    } catch (error) {
+      console.error('Error apiRemoveTagihanSantri:', error);
+      return res.status(500).json({ success: false, message: 'Gagal menghapus tagihan: ' + error.message });
     }
   },
 

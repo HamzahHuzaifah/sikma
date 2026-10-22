@@ -63,121 +63,316 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ----------------------------------------------------
-// 1. Custom Alert & Confirm Modals
+// 1. Custom Alert & Confirm Modals (Tailwind CSS)
 // ----------------------------------------------------
-function showCustomConfirm(message, onConfirm, okText = 'Hapus') {
+function showCustomConfirm(message, onConfirm, okText = 'Hapus', onCancel = null) {
   const modal = document.getElementById('custom-confirm-modal');
   const content = document.getElementById('custom-confirm-content');
   const msgEl = document.getElementById('custom-confirm-message');
   const okBtn = document.getElementById('custom-confirm-ok');
+  const okBtnText = document.getElementById('custom-confirm-ok-text');
+  const okBtnIcon = document.getElementById('custom-confirm-ok-icon');
   const cancelBtn = document.getElementById('custom-confirm-cancel');
+  const closeBtn = document.getElementById('custom-confirm-close');
+  const iconContainer = document.getElementById('custom-confirm-icon-container');
+  const icon = document.getElementById('custom-confirm-icon');
+  const titleEl = document.getElementById('custom-confirm-title');
   
-  if (!modal || !content || !msgEl || !okBtn || !cancelBtn) return;
+  if (!modal || !content || !msgEl || !okBtn || !cancelBtn) {
+    // Fallback if modal DOM is not ready
+    if (confirm(message.split('|')[0])) {
+      if (onConfirm) onConfirm();
+    } else {
+      if (onCancel) onCancel();
+    }
+    return;
+  }
+
+  // Cek apakah ada format pipe (Message|ButtonText|Title)
+  let cleanMessage = message;
+  let customOkText = okText;
+  let customTitle = 'Konfirmasi Tindakan';
+
+  if (typeof message === 'string' && message.includes('|')) {
+    const parts = message.split('|');
+    cleanMessage = parts[0].trim();
+    if (parts[1]) customOkText = parts[1].trim();
+    if (parts[2]) customTitle = parts[2].trim();
+  }
+
+  // Format quotes inside message for better visual prominence
+  const formattedHtml = cleanMessage.replace(/"([^"]+)"/g, '<span class="font-bold text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded-lg border border-slate-200/60">"$1"</span>');
+  msgEl.innerHTML = formattedHtml;
   
-  msgEl.textContent = message;
-  okBtn.textContent = okText;
+  if (okBtnText) {
+    okBtnText.textContent = customOkText;
+  } else {
+    okBtn.textContent = customOkText;
+  }
   
-  // Reset buttons and focus
-  okBtn.focus();
-  
+  if (titleEl) titleEl.textContent = customTitle;
+
+  // Sesuaikan warna tombol & ikon secara dinamis
+  const textCheck = (cleanMessage + ' ' + customOkText + ' ' + customTitle).toLowerCase();
+  const isDanger = textCheck.includes('hapus') || textCheck.includes('delete') || textCheck.includes('batal');
+  const isWarning = textCheck.includes('peringatan') || textCheck.includes('eksekusi') || textCheck.includes('tutup buku') || textCheck.includes('rollover') || textCheck.includes('pindah');
+
+  if (iconContainer && icon && okBtn) {
+    if (isDanger) {
+      iconContainer.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm bg-rose-50 text-rose-600 border border-rose-100/80 transition-colors duration-150';
+      icon.className = 'bi bi-trash3-fill text-2xl';
+      okBtn.className = 'px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 active:scale-95 transition duration-150 shadow-md shadow-rose-200 flex items-center gap-2 cursor-pointer';
+      if (okBtnIcon) okBtnIcon.className = 'bi bi-trash3 text-sm';
+    } else if (isWarning) {
+      iconContainer.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm bg-amber-50 text-amber-600 border border-amber-100/80 transition-colors duration-150';
+      icon.className = 'bi bi-exclamation-triangle-fill text-2xl';
+      okBtn.className = 'px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 active:scale-95 transition duration-150 shadow-md shadow-amber-200 flex items-center gap-2 cursor-pointer';
+      if (okBtnIcon) okBtnIcon.className = 'bi bi-arrow-right text-sm';
+    } else {
+      iconContainer.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm bg-indigo-50 text-indigo-600 border border-indigo-100/80 transition-colors duration-150';
+      icon.className = 'bi bi-question-circle-fill text-2xl';
+      okBtn.className = 'px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition duration-150 shadow-md shadow-indigo-200 flex items-center gap-2 cursor-pointer';
+      if (okBtnIcon) okBtnIcon.className = 'bi bi-check2 text-base';
+    }
+  }
+
   // Open modal animation
   modal.classList.remove('hidden');
-  // force reflow
-  modal.offsetHeight;
+  void modal.offsetHeight; // force reflow
   modal.classList.remove('opacity-0');
   content.classList.remove('scale-95');
   content.classList.add('scale-100');
-  
-  const close = () => {
+  okBtn.focus();
+
+  let resolved = false;
+  const keyHandler = (e) => {
+    if (e.key === 'Escape') {
+      cleanupAndClose(false);
+    }
+  };
+
+  const cleanupAndClose = (confirmed) => {
+    if (resolved) return;
+    resolved = true;
+    window.removeEventListener('keydown', keyHandler);
+
     modal.classList.add('opacity-0');
     content.classList.remove('scale-100');
     content.classList.add('scale-95');
     setTimeout(() => {
       modal.classList.add('hidden');
     }, 200);
+
+    if (confirmed) {
+      if (onConfirm) onConfirm();
+    } else {
+      if (onCancel) onCancel();
+    }
   };
-  
-  okBtn.onclick = () => {
-    close();
-    if (onConfirm) onConfirm();
-  };
-  
-  cancelBtn.onclick = close;
+
+  window.addEventListener('keydown', keyHandler);
+
+  okBtn.onclick = () => cleanupAndClose(true);
+  cancelBtn.onclick = () => cleanupAndClose(false);
+  if (closeBtn) closeBtn.onclick = () => cleanupAndClose(false);
+
   modal.onclick = (e) => {
-    if (e.target === modal) close();
+    if (e.target === modal) {
+      cleanupAndClose(false);
+    }
   };
 }
 
-function showCustomAlert(message, title = 'Pemberitahuan') {
+// Global Promise-based confirmation dialog for async/await calls
+window.customConfirm = function(message, okText = 'Hapus', title = null) {
+  return new Promise((resolve) => {
+    let fullMsg = message;
+    if (title && !message.includes('|')) {
+      fullMsg = `${message}|${okText}|${title}`;
+    }
+    showCustomConfirm(
+      fullMsg,
+      () => resolve(true),
+      okText,
+      () => resolve(false)
+    );
+  });
+};
+
+function showCustomAlert(message, title = null, onOk = null) {
   const modal = document.getElementById('custom-alert-modal');
   const content = document.getElementById('custom-alert-content');
   const msgEl = document.getElementById('custom-alert-message');
   const titleEl = document.getElementById('custom-alert-title');
+  const subtitleEl = document.getElementById('custom-alert-subtitle');
+  const iconContainer = document.getElementById('custom-alert-icon-container');
+  const icon = document.getElementById('custom-alert-icon');
   const okBtn = document.getElementById('custom-alert-ok');
+  const closeBtn = document.getElementById('custom-alert-close');
   
-  if (!modal || !content || !msgEl || !titleEl || !okBtn) return;
-  
-  msgEl.textContent = message;
-  titleEl.textContent = title;
-  
+  if (!modal || !content || !msgEl || !titleEl || !okBtn) {
+    return alert(message);
+  }
+
+  const msgStr = typeof message === 'string' ? message : JSON.stringify(message);
+  const msgLower = msgStr.toLowerCase();
+  const isSuccess = msgLower.includes('berhasil') || msgLower.includes('sukses');
+  const isError = msgLower.includes('gagal') || msgLower.includes('kesalahan') || msgLower.includes('error');
+  const isWarning = msgLower.includes('peringatan') || msgLower.includes('perhatian') || msgLower.includes('wajib') || msgLower.includes('terlebih dahulu');
+
+  let defaultTitle = 'Pemberitahuan';
+  let defaultSubtitle = 'Informasi sistem SIKMA';
+  if (isSuccess) {
+    defaultTitle = 'Berhasil!';
+    defaultSubtitle = 'Tindakan Anda telah berhasil dijalankan';
+  } else if (isError) {
+    defaultTitle = 'Terjadi Kesalahan';
+    defaultSubtitle = 'Sistem tidak dapat memproses permintaan';
+  } else if (isWarning) {
+    defaultTitle = 'Perhatian';
+    defaultSubtitle = 'Mohon periksa kembali input Anda';
+  }
+
+  titleEl.textContent = title || defaultTitle;
+  if (subtitleEl) subtitleEl.textContent = defaultSubtitle;
+
+  // Format quotes nicely
+  const formattedHtml = msgStr.replace(/"([^"]+)"/g, '<span class="font-bold text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded-lg border border-slate-200/60">"$1"</span>');
+  msgEl.innerHTML = formattedHtml;
+
+  if (iconContainer && icon) {
+    if (isSuccess) {
+      iconContainer.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm bg-emerald-50 text-emerald-600 border border-emerald-100/80 transition-colors duration-150';
+      icon.className = 'bi bi-check-circle-fill text-2xl';
+      okBtn.className = 'px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition duration-150 shadow-md shadow-emerald-200 flex items-center gap-2 cursor-pointer';
+    } else if (isError) {
+      iconContainer.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm bg-rose-50 text-rose-600 border border-rose-100/80 transition-colors duration-150';
+      icon.className = 'bi bi-x-circle-fill text-2xl';
+      okBtn.className = 'px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 active:scale-95 transition duration-150 shadow-md shadow-rose-200 flex items-center gap-2 cursor-pointer';
+    } else if (isWarning) {
+      iconContainer.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm bg-amber-50 text-amber-600 border border-amber-100/80 transition-colors duration-150';
+      icon.className = 'bi bi-exclamation-triangle-fill text-2xl';
+      okBtn.className = 'px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 active:scale-95 transition duration-150 shadow-md shadow-amber-200 flex items-center gap-2 cursor-pointer';
+    } else {
+      iconContainer.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm bg-indigo-50 text-indigo-600 border border-indigo-100/80 transition-colors duration-150';
+      icon.className = 'bi bi-info-circle-fill text-2xl';
+      okBtn.className = 'px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition duration-150 shadow-md shadow-indigo-200 flex items-center gap-2 cursor-pointer';
+    }
+  }
+
   // Open modal animation
   modal.classList.remove('hidden');
-  // force reflow
-  modal.offsetHeight;
+  void modal.offsetHeight;
   modal.classList.remove('opacity-0');
   content.classList.remove('scale-95');
   content.classList.add('scale-100');
-  
-  const close = () => {
+  okBtn.focus();
+
+  let closed = false;
+  const keyHandler = (e) => {
+    if (e.key === 'Escape' || e.key === 'Enter') {
+      closeAlert();
+    }
+  };
+
+  const closeAlert = () => {
+    if (closed) return;
+    closed = true;
+    window.removeEventListener('keydown', keyHandler);
+
     modal.classList.add('opacity-0');
     content.classList.remove('scale-100');
     content.classList.add('scale-95');
     setTimeout(() => {
       modal.classList.add('hidden');
     }, 200);
+
+    if (onOk) onOk();
   };
-  
-  okBtn.onclick = close;
+
+  window.addEventListener('keydown', keyHandler);
+  okBtn.onclick = closeAlert;
+  if (closeBtn) closeBtn.onclick = closeAlert;
+
   modal.onclick = (e) => {
-    if (e.target === modal) close();
+    if (e.target === modal) closeAlert();
   };
 }
 
-// Override standard window.alert
-window.alert = function(message) {
-  showCustomAlert(message);
+// Global Promise-based alert
+window.customAlert = function(message, title = null) {
+  return new Promise((resolve) => {
+    showCustomAlert(message, title, () => resolve());
+  });
 };
 
-// Intercept form submissions that have confirm dialogs in onsubmit
-document.addEventListener('DOMContentLoaded', () => {
-  // Intercept form with native onsubmit confirm
-  document.querySelectorAll('form[onsubmit*="confirm"]').forEach(form => {
+// Override standard window.alert with custom Tailwind Alert Modal
+window.alert = function(message, title = null) {
+  showCustomAlert(message, title);
+};
+
+// Universal interceptor for forms with onsubmit containing confirm(...)
+function setupFormConfirmInterception() {
+  document.querySelectorAll('form').forEach(form => {
     const onsubmitAttr = form.getAttribute('onsubmit');
-    let message = 'Apakah Anda yakin ingin melakukan tindakan ini?';
-    let okText = 'Hapus';
-    
-    const match = onsubmitAttr.match(/confirm\(['"](.+?)['"]\)/);
-    if (match && match[1]) {
-      const parts = match[1].split('|');
-      message = parts[0];
-      if (parts.length > 1) {
-        okText = parts[1];
+    if (onsubmitAttr && onsubmitAttr.includes('confirm(') && !form.dataset.confirmSetup) {
+      form.dataset.confirmSetup = 'true';
+      const match = onsubmitAttr.match(/confirm\(['"](.+?)['"]\)/);
+      let rawMsg = 'Apakah Anda yakin ingin melakukan tindakan ini?';
+      if (match && match[1]) {
+        rawMsg = match[1];
       }
+      form.dataset.confirmPayload = rawMsg;
+      form.removeAttribute('onsubmit');
+      form.onsubmit = null;
+
+      form.addEventListener('submit', function(e) {
+        if (form.dataset.confirmApproved === 'true') {
+          return true;
+        }
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        showCustomConfirm(form.dataset.confirmPayload, () => {
+          form.dataset.confirmApproved = 'true';
+          form.submit();
+        });
+      });
     }
-    
-    // Remove inline attribute to bypass native dialog
-    form.removeAttribute('onsubmit');
-    
-    // Add modern confirm listener
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      showCustomConfirm(message, () => {
-        // Temporarily attach dynamic indicator to bypass checks if any
-        form.submit();
-      }, okText);
-    });
   });
-});
+}
+
+// Intercept form submissions during capture-phase click to catch submit buttons immediately
+document.addEventListener('click', function(e) {
+  const submitBtn = e.target.closest('button[type="submit"], input[type="submit"], button:not([type])');
+  if (!submitBtn) return;
+  const form = submitBtn.closest('form');
+  if (!form) return;
+
+  const onsubmitAttr = form.getAttribute('onsubmit');
+  if (onsubmitAttr && onsubmitAttr.includes('confirm(')) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const match = onsubmitAttr.match(/confirm\(['"](.+?)['"]\)/);
+    let rawMsg = 'Apakah Anda yakin ingin melakukan tindakan ini?';
+    if (match && match[1]) {
+      rawMsg = match[1];
+    }
+    form.removeAttribute('onsubmit');
+    form.onsubmit = null;
+
+    showCustomConfirm(rawMsg, () => {
+      form.dataset.confirmApproved = 'true';
+      form.submit();
+    });
+  }
+}, true);
+
+// Run interception on load and when DOM is populated
+document.addEventListener('DOMContentLoaded', setupFormConfirmInterception);
+setTimeout(setupFormConfirmInterception, 100);
+setTimeout(setupFormConfirmInterception, 500);
 
 // ----------------------------------------------------
 // 2. Custom select dropdown using Tailwind CSS

@@ -202,7 +202,7 @@
                     <button type="button" onclick="toggleKwitansiPreview(this, '/admin/lembaga/<%= getSlug(t.lembaga ? t.lembaga.nama : 'Madrasah') %>/tabungan-kwitansi/<%= t.id %>?preview=1', 9)" class="text-indigo-500 hover:text-indigo-700 p-1 bg-indigo-50 rounded" title="Preview Kwitansi">
                         <i class="bi bi-printer-fill text-xs"></i>
                     </button>
-                    <form action="/admin/tabungan/delete/<%= t.id %>" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus transaksi ini?');" class="inline m-0 p-0">
+                    <form action="/admin/tabungan/delete/<%= t.id %>" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus transaksi tabungan ini? Data yang dihapus tidak dapat dipulihkan.|Ya, Hapus Transaksi|Hapus Transaksi Tabungan');" class="inline m-0 p-0">
                       <input type="hidden" name="redirectUrl" value="/admin/tabungan">
                       <button type="submit" class="text-rose-500 hover:text-rose-700 p-1 bg-rose-50 rounded" title="Hapus Transaksi">
                         <i class="bi bi-trash3-fill text-xs"></i>
@@ -268,7 +268,7 @@
                                <button type="button" onclick="toggleKwitansiPreview(this, '/admin/lembaga/<%= getSlug(t.lembaga ? t.lembaga.nama : 'Madrasah') %>/tabungan-kwitansi/<%= t.id %>?preview=1', 9)" class="text-indigo-500 hover:text-indigo-700 p-1 bg-indigo-50 rounded" title="Preview Kwitansi">
                                    <i class="bi bi-printer-fill text-xs"></i>
                                </button>
-                               <form action="/admin/tabungan/delete/<%= t.id %>" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus transaksi ini?');" class="inline m-0 p-0">
+                               <form action="/admin/tabungan/delete/<%= t.id %>" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus transaksi tabungan ini? Data yang dihapus tidak dapat dipulihkan.|Ya, Hapus Transaksi|Hapus Transaksi Tabungan');" class="inline m-0 p-0">
                                  <input type="hidden" name="redirectUrl" value="/admin/tabungan">
                                  <button type="submit" class="text-rose-500 hover:text-rose-700 p-1 bg-rose-50 rounded" title="Hapus Transaksi">
                                    <i class="bi bi-trash3-fill text-[10px]"></i>

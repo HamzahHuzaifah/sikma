@@ -384,7 +384,7 @@ window.handleSantriChange = async function(santriId) {
     return;
   }
 
-  tagihanContainer.innerHTML = '<div class="text-center py-4 text-sm text-indigo-500 animate-pulse">Memuat Daftar Tagihan...</div>';
+  tagihanContainer.innerHTML = '<div class="text-center py-4 text-sm text-indigo-500 animate-pulse font-medium"><i class="bi bi-arrow-repeat animate-spin mr-1.5"></i> Memuat Daftar Tagihan...</div>';
   document.getElementById('nominal').value = '';
   if (tagihanTotal) {
     tagihanTotal.classList.add('hidden');
@@ -397,17 +397,35 @@ window.handleSantriChange = async function(santriId) {
     const unpaidTagihans = await res.json();
 
     if (unpaidTagihans.length === 0) {
-      tagihanContainer.innerHTML = '<div class="text-center py-4 text-sm text-emerald-600 font-bold bg-emerald-50 rounded-lg">Semua Tagihan Santri Ini Sudah Lunas! 🎉</div>';
+      tagihanContainer.innerHTML = `
+        <div class="text-center py-5 px-4 bg-emerald-50/70 border border-emerald-100 rounded-xl space-y-3">
+          <div class="text-sm text-emerald-700 font-bold flex items-center justify-center gap-1.5">
+            <i class="bi bi-check-circle-fill text-emerald-500"></i> Semua Tagihan Santri Ini Sudah Lunas! 🎉
+          </div>
+          <p class="text-xs text-slate-500">Ada tagihan tertinggal (seperti SPP bulan lalu) atau tagihan khusus yang perlu ditambahkan?</p>
+          <button type="button" onclick="openModalTambahTagihan()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 rounded-lg text-xs font-bold transition shadow-2xs">
+            <i class="bi bi-plus-circle-fill text-indigo-500"></i> + Tambah Tagihan Manual
+          </button>
+        </div>
+      `;
       return;
     }
 
     let html = `
-      <div class="mb-3 pb-3 border-b border-slate-100 flex justify-between items-center">
-        <span class="text-xs font-semibold text-slate-500">Daftar Tagihan Belum Lunas</span>
-        <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 transition">
-          <input type="checkbox" id="selectAllTagihan" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-          Pilih Semua
-        </label>
+      <div class="mb-3 pb-3 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Daftar Tagihan Belum Lunas</span>
+          <span class="px-2 py-0.5 text-[11px] font-bold bg-slate-100 text-slate-600 rounded-full">${unpaidTagihans.length} Tagihan</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="openModalTambahTagihan()" class="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold transition border border-indigo-200/80 shadow-2xs">
+            <i class="bi bi-plus-circle-fill text-indigo-600"></i> Tambah Tagihan
+          </button>
+          <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-indigo-600 hover:text-indigo-800 transition select-none">
+            <input type="checkbox" id="selectAllTagihan" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+            Pilih Semua
+          </label>
+        </div>
       </div>
       <div class="space-y-3">
     `;
@@ -417,22 +435,29 @@ window.handleSantriChange = async function(santriId) {
       const isCicil = t.terbayar > 0;
       const sisaText = isCicil ? `(Sisa Rp ${Number(sisa).toLocaleString('id-ID')})` : `(Rp ${Number(sisa).toLocaleString('id-ID')})`;
       const badgeHTML = isCicil ? `<span class="px-2 py-0.5 bg-amber-100 text-amber-700 text-[10px] font-bold rounded uppercase">Mencicil</span>` : '';
+      const khususBadgeHTML = t.isKhususSantri ? `<span class="px-2 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold rounded">Khusus Santri</span>` : '';
 
       html += `
-        <div class="flex flex-col sm:flex-row sm:items-center gap-3 p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 p-3 bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 rounded-xl transition duration-150">
           <label class="flex items-start sm:items-center gap-3 cursor-pointer flex-1">
             <input type="checkbox" name="tagihanId_tagihan[]" value="${t.id}" class="tagihan-checkbox mt-1 sm:mt-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-5 h-5 transition">
             <div class="flex flex-col">
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-bold text-slate-700">${t.nama}</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold text-slate-800">${t.nama}</span>
                 ${badgeHTML}
+                ${khususBadgeHTML}
               </div>
               <span class="text-xs font-semibold text-slate-500">${sisaText}</span>
             </div>
           </label>
-          <div class="w-full sm:w-1/3 flex items-center gap-2">
-            <span class="text-xs font-bold text-slate-400">Rp</span>
-            <input type="number" name="nominal_tagihan[]" value="${sisa}" min="1" max="${sisa}" class="tagihan-nominal-input w-full border border-slate-200 rounded-lg px-3 py-1.5 text-sm shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition duration-150" disabled>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <div class="w-full sm:w-36 flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1">
+              <span class="text-xs font-bold text-slate-400">Rp</span>
+              <input type="number" name="nominal_tagihan[]" value="${sisa}" min="1" max="${sisa}" class="tagihan-nominal-input w-full text-sm font-semibold text-slate-700 bg-transparent outline-none" disabled>
+            </div>
+            <button type="button" class="btn-hapus-tagihan p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" data-id="${t.id}" data-nama="${t.nama}" title="Hapus / Kecualikan tagihan ini untuk santri ini (Human Error / Beasiswa)">
+              <i class="bi bi-trash3 text-base"></i>
+            </button>
           </div>
         </div>
       `;
@@ -445,11 +470,194 @@ window.handleSantriChange = async function(santriId) {
     
     attachTagihanListeners();
 
+    // Pasang listener untuk tombol hapus tagihan per baris
+    document.querySelectorAll('.btn-hapus-tagihan').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const tagihanId = this.getAttribute('data-id');
+        const tagihanNama = this.getAttribute('data-nama');
+        hapusTagihanSantri(tagihanId, tagihanNama);
+      });
+    });
+
   } catch (err) {
     console.error(err);
     tagihanContainer.innerHTML = '<div class="text-center py-4 text-sm text-rose-500 bg-rose-50 rounded-lg">Gagal memuat tagihan.</div>';
   }
-}
+};
+
+window.openModalTambahTagihan = async function() {
+  const santriSelect = document.getElementById('santriId_tagihan');
+  const kelasSelect = document.getElementById('kelasId_tagihan');
+  const lembagaId = document.getElementById('lembagaId_global')?.value;
+  
+  if (!santriSelect || !santriSelect.value || !lembagaId) {
+    alert('Silakan pilih Kelas dan Nama Santri terlebih dahulu!');
+    return;
+  }
+
+  const santriId = santriSelect.value;
+  const santriNama = santriSelect.options[santriSelect.selectedIndex].text;
+  const kelasNama = kelasSelect && kelasSelect.selectedIndex >= 0 ? kelasSelect.options[kelasSelect.selectedIndex].text : '';
+
+  const elNama = document.getElementById('modal_santri_nama');
+  const elKelas = document.getElementById('modal_santri_kelas');
+  if (elNama) elNama.textContent = santriNama;
+  if (elKelas) elKelas.textContent = kelasNama;
+
+  // Reset form inputs
+  const form = document.getElementById('form_tambah_tagihan_manual');
+  if (form) form.reset();
+
+  const optgroupExcluded = document.getElementById('optgroup_excluded');
+  const optgroupSpp = document.getElementById('optgroup_spp');
+
+  if (optgroupExcluded) optgroupExcluded.innerHTML = '<option disabled>Memuat tagihan...</option>';
+  if (optgroupSpp) optgroupSpp.innerHTML = '<option disabled>Memuat template SPP...</option>';
+
+  const modal = document.getElementById('modal_tambah_tagihan');
+  if (modal) modal.classList.remove('hidden');
+
+  try {
+    const res = await fetch(`/api/tagihan/modal-options/${lembagaId}/${santriId}`);
+    const data = await res.json();
+
+    if (data.success) {
+      // 1. Tagihan yang pernah dihapus / dikecualikan untuk santri ini
+      if (optgroupExcluded) {
+        if (data.excludedTagihans && data.excludedTagihans.length > 0) {
+          let html = '';
+          data.excludedTagihans.forEach(t => {
+            html += `<option value="${t.nama}" data-nominal="${t.nominal}">🔄 ${t.nama} (Pulihkan Kembali - Rp ${Number(t.nominal).toLocaleString('id-ID')})</option>`;
+          });
+          optgroupExcluded.innerHTML = html;
+        } else {
+          optgroupExcluded.innerHTML = '<option disabled>Tidak ada tagihan yang sedang dihapus</option>';
+        }
+      }
+
+      // 2. Template SPP 1 Tahun Ajaran (Juli s/d Juni)
+      if (optgroupSpp && data.sppTemplates) {
+        let sppHtml = '';
+        data.sppTemplates.forEach(t => {
+          sppHtml += `<option value="${t.nama}" data-nominal="${t.nominal}">${t.nama} (Rp ${Number(t.nominal).toLocaleString('id-ID')})</option>`;
+        });
+        optgroupSpp.innerHTML = sppHtml;
+      }
+    }
+  } catch (err) {
+    console.error('Gagal memuat template tagihan modal:', err);
+  }
+};
+
+window.closeModalTambahTagihan = function() {
+  const modal = document.getElementById('modal_tambah_tagihan');
+  if (modal) modal.classList.add('hidden');
+};
+
+window.handlePresetSelect = function(selectElem) {
+  const selectedOption = selectElem.options[selectElem.selectedIndex];
+  if (!selectedOption || !selectedOption.value) return;
+
+  const nama = selectedOption.value;
+  const nominal = selectedOption.getAttribute('data-nominal') || '';
+
+  const inputNama = document.getElementById('modal_input_nama_tagihan');
+  const inputNominal = document.getElementById('modal_input_nominal_tagihan');
+
+  if (inputNama) inputNama.value = nama;
+  if (inputNominal && nominal) inputNominal.value = nominal;
+};
+
+window.submitTambahTagihanManual = async function(e) {
+  e.preventDefault();
+  const santriId = document.getElementById('santriId_tagihan').value;
+  const lembagaId = document.getElementById('lembagaId_global').value;
+  const nama = document.getElementById('modal_input_nama_tagihan').value;
+  const nominal = document.getElementById('modal_input_nominal_tagihan').value;
+  const keterangan = document.getElementById('modal_input_keterangan').value;
+  const scopeEl = document.querySelector('input[name="modal_scope"]:checked');
+  const scope = scopeEl ? scopeEl.value : 'santri';
+
+  if (!nama || !nominal) {
+    alert('Nama tagihan dan nominal wajib diisi!');
+    return;
+  }
+
+  const btnSubmit = document.getElementById('modal_btn_submit');
+  const originalHtml = btnSubmit.innerHTML;
+  btnSubmit.disabled = true;
+  btnSubmit.innerHTML = '<i class="bi bi-arrow-repeat animate-spin text-sm"></i> Menyimpan...';
+
+  try {
+    const res = await fetch('/api/tagihan/manual', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        nama,
+        nominal,
+        lembagaId,
+        santriId,
+        keterangan,
+        scope
+      })
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      closeModalTambahTagihan();
+      await handleSantriChange(santriId);
+      alert(data.message || 'Tagihan berhasil ditambahkan!');
+    } else {
+      alert(data.message || 'Gagal menambahkan tagihan');
+    }
+  } catch (err) {
+    console.error('Error submitTambahTagihanManual:', err);
+    alert('Terjadi kesalahan koneksi saat menyimpan tagihan.');
+  } finally {
+    btnSubmit.disabled = false;
+    btnSubmit.innerHTML = originalHtml;
+  }
+};
+
+window.hapusTagihanSantri = async function(tagihanId, namaTagihan) {
+  const santriSelect = document.getElementById('santriId_tagihan');
+  const santriId = santriSelect ? santriSelect.value : null;
+  const santriNama = santriSelect && santriSelect.selectedIndex >= 0 ? santriSelect.options[santriSelect.selectedIndex].text : 'santri';
+
+  if (!santriId || !tagihanId) return;
+
+  const konfirmasi = await window.customConfirm(`Apakah Anda yakin ingin menghapus / mengecualikan tagihan "${namaTagihan}" untuk santri ${santriNama}? (Misal karena human error atau pemutihan)|Ya, Hapus Tagihan|Hapus Tagihan Santri`);
+  if (!konfirmasi) return;
+
+  try {
+    const res = await fetch('/api/tagihan/remove-santri', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        tagihanId,
+        santriId,
+        alasan: 'Dihapus manual oleh kasir di form pembayaran santri'
+      })
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      await handleSantriChange(santriId);
+      alert(data.message || 'Tagihan berhasil dihapus dari daftar santri!');
+    } else {
+      alert(data.message || 'Gagal menghapus tagihan');
+    }
+  } catch (err) {
+    console.error('Error hapusTagihanSantri:', err);
+    alert('Terjadi kesalahan koneksi saat menghapus tagihan.');
+  }
+};
 
 function attachTagihanListeners() {
   const selectAll = document.getElementById('selectAllTagihan');

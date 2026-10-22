@@ -247,6 +247,12 @@ sequelize.authenticate()
       console.log('[Database] Berhasil menambahkan kolom userId di InfakHarian.');
     } catch (err) { }
 
+    // Pastikan kolom santriId ada di Tagihan (untuk tagihan khusus santri)
+    try {
+      await sequelize.query("ALTER TABLE Tagihan ADD COLUMN santriId INT NULL;");
+      console.log('[Database] Berhasil menambahkan kolom santriId di tabel Tagihan.');
+    } catch (err) { }
+
     // Pastikan kolom role di Users mencakup 'Super Admin'
     try {
       await sequelize.query("ALTER TABLE Users MODIFY COLUMN role ENUM('Super Admin', 'Admin', 'Staf') DEFAULT 'Staf';");

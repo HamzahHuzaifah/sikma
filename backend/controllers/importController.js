@@ -5,6 +5,7 @@ const axios = require('axios');
 const { Op } = require('sequelize');
 const { catatLog } = require('../utils/logger');
 const { Lembaga, Kelas, Santri, Transaksi, Tagihan } = require('../models');
+const autoBilling = require('../utils/autoBilling');
 
 module.exports = {
   // Render Halaman Import
@@ -176,6 +177,9 @@ module.exports = {
           }
         }
       }
+
+      // Pastikan tagihan SPP dari awal tahun ajaran sampai bulan berjalan otomatis digenerate
+      await autoBilling.generateMonthlySPP();
 
       // -- TAMBAHAN: Tarik Data Tunggakan untuk Backup --
       let dataTunggakan = [];

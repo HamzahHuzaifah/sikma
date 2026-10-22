@@ -22,6 +22,11 @@ const Tagihan = sequelize.define('Tagihan', {
   keterangan: {
     type: DataTypes.TEXT,
     allowNull: true
+  },
+  santriId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    defaultValue: null
   }
 }, {
   freezeTableName: true // Agar nama tabel tetap 'Tagihan'

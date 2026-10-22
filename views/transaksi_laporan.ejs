@@ -177,7 +177,7 @@
                 <a href="/admin/transaksi/edit/<%= t.id %>?redirectUrl=/admin/laporan" class="text-brand-500 hover:text-brand-700 p-1 bg-brand-50 rounded" title="Edit Transaksi">
                   <i class="bi bi-pencil-fill text-xs"></i>
                 </a>
-                <form action="/admin/transaksi/delete/<%= t.id %>" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus transaksi ini?');" class="inline m-0 p-0">
+                <form action="/admin/transaksi/delete/<%= t.id %>" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data transaksi ini? Data yang dihapus tidak dapat dipulihkan.|Ya, Hapus Transaksi|Hapus Transaksi');" class="inline m-0 p-0">
                   <input type="hidden" name="redirectUrl" value="/admin/laporan">
                   <button type="submit" class="text-rose-500 hover:text-rose-700 p-1 bg-rose-50 rounded" title="Hapus Transaksi">
                     <i class="bi bi-trash3-fill text-xs"></i>

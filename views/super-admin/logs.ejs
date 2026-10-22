@@ -115,7 +115,8 @@
   }
 
   async function deleteLog(id) {
-    if (confirm('Yakin ingin menghapus riwayat aktivitas ini secara permanen?|Ya, Hapus!')) {
+    const konfirmasi = await window.customConfirm('Yakin ingin menghapus riwayat aktivitas ini secara permanen?|Ya, Hapus!|Hapus Log Aktivitas');
+    if (konfirmasi) {
       try {
         const response = await fetch(`/admin/api/log-history/${id}`, {
           method: 'DELETE'

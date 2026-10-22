@@ -9,6 +9,7 @@ const Tagihan = require('./Tagihan');
 const Tabungan = require('./Tabungan');
 const InfakHarian = require('./InfakHarian');
 const LogAktivitas = require('./LogAktivitas');
+const TagihanSantriExclusion = require('./TagihanSantriExclusion');
 
 // CATATAN: constraints: false digunakan agar Sequelize TIDAK membuat foreign key constraint
 // di level database MariaDB. Ini mencegah error "errno: 121 Duplicate key" di shared hosting cPanel
@@ -63,6 +64,16 @@ Tagihan.belongsTo(Lembaga, { foreignKey: 'lembagaId', as: 'lembaga', constraints
 Tagihan.hasMany(Transaksi, { foreignKey: 'tagihanId', as: 'transaksi', constraints: false });
 Transaksi.belongsTo(Tagihan, { foreignKey: 'tagihanId', as: 'tagihan', constraints: false });
 
+// Asosiasi Tagihan Khusus Santri
+Tagihan.belongsTo(Santri, { foreignKey: 'santriId', as: 'santri', constraints: false });
+Santri.hasMany(Tagihan, { foreignKey: 'santriId', as: 'tagihanKhusus', constraints: false });
+
+// Asosiasi TagihanSantriExclusion (Pengecualian Tagihan Santri)
+Santri.hasMany(TagihanSantriExclusion, { foreignKey: 'santriId', as: 'exclusions', constraints: false });
+TagihanSantriExclusion.belongsTo(Santri, { foreignKey: 'santriId', as: 'santri', constraints: false });
+Tagihan.hasMany(TagihanSantriExclusion, { foreignKey: 'tagihanId', as: 'exclusions', constraints: false });
+TagihanSantriExclusion.belongsTo(Tagihan, { foreignKey: 'tagihanId', as: 'tagihan', constraints: false });
+
 // Asosiasi User dengan Pencatatan (Audit Trail)
 User.hasMany(Transaksi, { foreignKey: 'userId', as: 'transaksi', constraints: false });
 Transaksi.belongsTo(User, { foreignKey: 'userId', as: 'user', constraints: false });
@@ -87,5 +98,6 @@ module.exports = {
   Tagihan,
   Tabungan,
   InfakHarian,
-  LogAktivitas
+  LogAktivitas,
+  TagihanSantriExclusion
 };

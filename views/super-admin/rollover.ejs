@@ -180,7 +180,8 @@
       return alert('Anda belum melakukan pemetaan untuk kelas manapun (semua diset "Tetap"). Silakan pilih tujuan kenaikan kelas minimal untuk 1 kelas.');
     }
 
-    if (!confirm('PERHATIAN: Apakah Anda yakin telah memeriksa pemetaan kelas ini? Proses ini akan memindahkan SEMUA santri di kelas tersebut ke kelas baru secara permanen.|Ya, Eksekusi Sekarang!')) {
+    const confirmed = await window.customConfirm('PERHATIAN: Apakah Anda yakin telah memeriksa pemetaan kelas ini? Proses ini akan memindahkan SEMUA santri di kelas tersebut ke kelas baru secara permanen.|Ya, Eksekusi Sekarang!|Eksekusi Kenaikan Kelas');
+    if (!confirmed) {
       return;
     }
 

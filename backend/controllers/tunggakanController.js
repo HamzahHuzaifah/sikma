@@ -1,4 +1,4 @@
-const { Lembaga, Kelas, Santri, Tagihan, Transaksi, sequelize } = require('../models');
+const { Lembaga, Kelas, Santri, Tagihan, Transaksi, TagihanSantriExclusion, sequelize } = require('../models');
 const { Op } = require('sequelize');
 const axios = require('axios');
 const autoBilling = require('../utils/autoBilling');
@@ -88,8 +88,19 @@ module.exports = {
       // Rangkai Laporan
       let laporanTunggakan = [];
 
+      // Ambil seluruh exclusions
+      const allExclusions = await TagihanSantriExclusion.findAll();
+      const exclusionMap = {};
+      allExclusions.forEach(e => {
+        exclusionMap[`${e.santriId}_${e.tagihanId}`] = true;
+      });
+
       for (const santri of santris) {
-        const applicableTagihans = tagihans.filter(tg => tg.lembagaId === santri.lembagaId);
+        const applicableTagihans = tagihans.filter(tg => 
+          tg.lembagaId === santri.lembagaId &&
+          (tg.santriId === null || tg.santriId === santri.id) &&
+          !exclusionMap[`${santri.id}_${tg.id}`]
+        );
         for (const tagihan of applicableTagihans) {
           const totalBayar = bayarMap[`${santri.id}_${tagihan.id}`] || 0;
           const sisaTunggakan = parseFloat(tagihan.nominal) - totalBayar;

@@ -36,6 +36,9 @@
         
         let uraian_pembayaran = transaction.keterangan ? transaction.keterangan.split('\nMetode:')[0].trim() : '';
         
+        // Bersihkan prefix 'Pembayaran:' jika ada agar tidak dobel dengan label 'Untuk Pembayaran'
+        uraian_pembayaran = uraian_pembayaran.replace(/^pembayaran:\s*/i, '').trim();
+
         // Bersihkan nama santri dari akhir uraian pembayaran jika masih tersisa (misal data transaksi lama)
         if (transaction.santri && transaction.santri.nama) {
             const sName = transaction.santri.nama.trim();
