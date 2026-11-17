@@ -276,6 +276,8 @@ module.exports = {
             satuan_pendidikan_asli: satuan_pendidikan_spmb,
             is_daftar_ulang: isDaftarUlang,
             nominal: nominal,
+            tanggal: createdTransaksi.tanggal || tanggal,
+            metode: metode_spmb || 'Cash',
             catatan: catatan_spmb || ''
           }, { timeout: 5000 });
           
