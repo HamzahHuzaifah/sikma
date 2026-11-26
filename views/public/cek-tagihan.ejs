@@ -3,42 +3,258 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cek Tagihan - SIKMA</title>
+  <title>Cek Tagihan & Tabungan Santri - SIKMA</title>
   <link rel="icon" type="image/webp" href="/images/logo-madrasah.webp">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
   <script src="/js/tailwind-config.js"></script>
 </head>
-<body class="bg-slate-50 font-sans min-h-screen flex flex-col">
+<body class="bg-slate-50 font-sans min-h-screen flex flex-col text-slate-800">
 
   <!-- Navbar -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between h-16 items-center">
-        <a class="flex items-center gap-2" href="/">
-          <div class="bg-brand-500 text-white p-2 rounded-lg shadow-md"><i class="bi bi-arrow-left text-lg"></i></div>
-          <span class="font-bold text-xl tracking-tight text-brand-600">Kembali</span>
+        <a class="flex items-center gap-3" href="/">
+          <img src="/images/logo-madrasah.webp" alt="Logo Madrasah" class="w-9 h-9 object-contain">
+          <div>
+            <span class="font-extrabold text-lg tracking-tight text-brand-600 block leading-none">SIKMA</span>
+            <span class="text-[11px] text-slate-500 font-medium">Portal Cek Tagihan & Tabungan</span>
+          </div>
+        </a>
+        <a href="/" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-600 bg-slate-100 hover:bg-slate-200/70 px-3.5 py-2 rounded-xl transition">
+          <i class="bi bi-arrow-left"></i> Halaman Utama
         </a>
       </div>
     </div>
   </header>
 
-  <main class="flex-grow flex items-center justify-center py-12 px-4 sm:px-6">
-    <div class="max-w-xl w-full text-center space-y-6 bg-white p-8 rounded-3xl shadow-xl border border-slate-100">
-      <div class="w-20 h-20 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center mx-auto mb-4">
-        <i class="bi bi-tools text-4xl"></i>
-      </div>
-      <h1 class="text-2xl font-bold text-slate-800">Fitur Sedang Dikembangkan</h1>
-      <p class="text-slate-500">Pencarian tagihan untuk santri <strong><%= namaSantri %></strong> di lembaga ID <strong><%= lembagaId %></strong> akan segera tersedia. Kami sedang menyiapkan sistem pencarian publik yang aman.</p>
-      
-      <a href="/" class="inline-block mt-4 bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 px-6 rounded-xl transition shadow-lg shadow-brand-500/30">
-        Kembali ke Halaman Utama
-      </a>
+  <main class="flex-grow py-8 px-4 sm:px-6 max-w-6xl mx-auto w-full space-y-6">
+
+    <!-- Form Filter Pencarian Santri -->
+    <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-slate-200/90">
+      <form action="/cek-tagihan" method="GET" class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end">
+        <div class="sm:col-span-4">
+          <label for="lembagaId" class="block text-xs font-bold text-slate-600 uppercase mb-1">Lembaga</label>
+          <select id="lembagaId" name="lembagaId" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:bg-white focus:border-brand-500 outline-none">
+            <option value="">Semua Lembaga</option>
+            <% if (typeof lembagas !== 'undefined') { %>
+              <% lembagas.forEach(l => { %>
+                <option value="<%= l.id %>" <%= (filters && String(filters.lembagaId) === String(l.id)) ? 'selected' : '' %>><%= l.nama %></option>
+              <% }) %>
+            <% } %>
+          </select>
+        </div>
+
+        <div class="sm:col-span-5">
+          <label for="namaSantri" class="block text-xs font-bold text-slate-600 uppercase mb-1">Nama Santri</label>
+          <input type="text" id="namaSantri" name="namaSantri" value="<%= filters && filters.namaSantri ? filters.namaSantri : '' %>" required minlength="2" placeholder="Masukkan nama santri..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:border-brand-500 outline-none">
+        </div>
+
+        <div class="sm:col-span-3">
+          <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 px-4 rounded-xl transition text-sm flex items-center justify-center gap-2 shadow-md shadow-brand-500/20">
+            <i class="bi bi-search"></i> Cari Data Santri
+          </button>
+        </div>
+      </form>
     </div>
+
+    <!-- Jika Hasil Pencarian Lebih dari 1 Santri (Daftar Pilihan) -->
+    <% if (!selectedSantri && matchedSantris && matchedSantris.length > 1) { %>
+      <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/90 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Ditemukan <%= matchedSantris.length %> Santri</h2>
+            <p class="text-xs text-slate-500">Pilih nama putra/putri Anda untuk melihat rincian tagihan & tabungan:</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+          <% matchedSantris.forEach(s => { %>
+            <a href="/cek-tagihan?santriId=<%= s.id %>&lembagaId=<%= filters.lembagaId %>&namaSantri=<%= encodeURIComponent(filters.namaSantri) %>" class="group p-4 rounded-2xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 transition flex items-center justify-between">
+              <div>
+                <div class="font-bold text-sm text-slate-800 group-hover:text-brand-700"><%= s.nama %></div>
+                <div class="text-xs text-slate-500 mt-0.5">
+                  <span class="font-semibold text-slate-700"><%= s.lembaga ? s.lembaga.nama : '-' %></span> • Kelas <%= s.kelas ? s.kelas.nama : '-' %>
+                </div>
+              </div>
+              <i class="bi bi-chevron-right text-slate-400 group-hover:text-brand-600"></i>
+            </a>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Jika Tidak Ditemukan -->
+    <% if (!selectedSantri && (!matchedSantris || matchedSantris.length === 0) && filters && filters.namaSantri) { %>
+      <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 text-center max-w-lg mx-auto space-y-3">
+        <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto text-2xl">
+          <i class="bi bi-person-x"></i>
+        </div>
+        <h2 class="text-lg font-bold text-slate-800">Data Santri Tidak Ditemukan</h2>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Tidak ditemukan santri dengan kata kunci <strong>"<%= filters.namaSantri %>"</strong>. Pastikan ejaan nama atau pilihan lembaga sudah sesuai.
+        </p>
+      </div>
+    <% } %>
+
+    <!-- Jika 1 Santri Terpilih: Tampilkan Rincian Tagihan & Tabungan -->
+    <% if (selectedSantri) { %>
+      <!-- Header Profil Santri -->
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white p-6 sm:p-8 rounded-3xl shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center text-2xl font-extrabold text-amber-300">
+            <%= selectedSantri.nama.charAt(0).toUpperCase() %>
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full text-amber-300 mb-1">
+              <%= selectedSantri.lembaga ? selectedSantri.lembaga.nama : 'Madrasah' %> • Kelas <%= selectedSantri.kelas ? selectedSantri.kelas.nama : '-' %>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold"><%= selectedSantri.nama %></h1>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 sm:min-w-[300px]">
+          <div class="bg-white/10 backdrop-blur p-3.5 rounded-2xl border border-white/10">
+            <div class="text-[11px] text-slate-300">Sisa Tunggakan Tagihan</div>
+            <div class="text-base sm:text-lg font-extrabold <%= ringkasanTagihan.totalTunggakan > 0 ? 'text-rose-300' : 'text-emerald-300' %>">
+              Rp <%= ringkasanTagihan.totalTunggakan.toLocaleString('id-ID') %>
+            </div>
+          </div>
+          <div class="bg-white/10 backdrop-blur p-3.5 rounded-2xl border border-white/10">
+            <div class="text-[11px] text-slate-300">Saldo Tabungan Aktif</div>
+            <div class="text-base sm:text-lg font-extrabold text-emerald-300">
+              Rp <%= ringkasanTabungan.saldoAkhir.toLocaleString('id-ID') %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid 2 Kolom: Daftar Tagihan & Tabungan Santri -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Kolom Kiri (7): Rincian Tagihan SPP & Kegiatan -->
+        <div class="lg:col-span-7 bg-white rounded-3xl shadow-sm border border-slate-200/90 p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-lg">
+                <i class="bi bi-card-checklist"></i>
+              </div>
+              <div>
+                <h2 class="font-bold text-base text-slate-800">Rincian Tagihan & SPP</h2>
+                <p class="text-xs text-slate-500">Status pembayaran tagihan santri di lembaga</p>
+              </div>
+            </div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full <%= ringkasanTagihan.jumlahBelumLunas > 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700' %>">
+              <%= ringkasanTagihan.jumlahBelumLunas > 0 ? `${ringkasanTagihan.jumlahBelumLunas} Belum Lunas` : 'Semua Lunas' %>
+            </span>
+          </div>
+
+          <% if (rincianTagihan && rincianTagihan.length > 0) { %>
+            <div class="space-y-3">
+              <% rincianTagihan.forEach(tg => { %>
+                <div class="p-4 rounded-2xl border <%= tg.status === 'Lunas' ? 'border-emerald-200/70 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/50' %> flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold text-sm text-slate-800"><%= tg.nama %></span>
+                      <% if (tg.status === 'Lunas') { %>
+                        <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">LUNAS</span>
+                      <% } else if (tg.status === 'Cicilan') { %>
+                        <span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">DICICIL</span>
+                      <% } else { %>
+                        <span class="text-[11px] font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full">BELUM LUNAS</span>
+                      <% } %>
+                    </div>
+                    <div class="text-xs text-slate-500">
+                      Total Tagihan: <strong>Rp <%= tg.nominal.toLocaleString('id-ID') %></strong> • Dibayar: <strong class="text-emerald-700">Rp <%= tg.sudahDibayar.toLocaleString('id-ID') %></strong>
+                    </div>
+                    <% if (tg.riwayatBayar && tg.riwayatBayar.length > 0) { %>
+                      <div class="text-[11px] text-slate-500 pt-1">
+                        Kwitansi:
+                        <% tg.riwayatBayar.forEach(rw => { %>
+                          <span class="inline-block font-mono bg-white border border-slate-200 px-2 py-0.5 rounded mr-1"><%= rw.nomorKwitansi %> (<%= rw.tanggal %>)</span>
+                        <% }) %>
+                      </div>
+                    <% } %>
+                  </div>
+
+                  <div class="sm:text-right">
+                    <div class="text-[11px] text-slate-400">Sisa Tagihan</div>
+                    <div class="text-sm font-extrabold <%= tg.sisa > 0 ? 'text-rose-600' : 'text-emerald-600' %>">
+                      Rp <%= tg.sisa.toLocaleString('id-ID') %>
+                    </div>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <div class="text-center py-8 text-xs text-slate-500">
+              Belum ada item tagihan yang ditetapkan untuk santri ini.
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Kolom Kanan (5): Saldo & Mutasi Tabungan Santri -->
+        <div class="lg:col-span-5 bg-white rounded-3xl shadow-sm border border-slate-200/90 p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                <i class="bi bi-piggy-bank"></i>
+              </div>
+              <div>
+                <h2 class="font-bold text-base text-slate-800">Buku Tabungan Santri</h2>
+                <p class="text-xs text-slate-500">Rekap setoran & penarikan tabungan</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ringkasan Setor / Tarik -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/60">
+              <div class="text-[11px] text-emerald-700 font-medium">Total Setoran</div>
+              <div class="text-sm font-extrabold text-emerald-800 mt-0.5">+ Rp <%= ringkasanTabungan.totalSetor.toLocaleString('id-ID') %></div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200/60">
+              <div class="text-[11px] text-rose-700 font-medium">Total Penarikan</div>
+              <div class="text-sm font-extrabold text-rose-800 mt-0.5">- Rp <%= ringkasanTabungan.totalTarik.toLocaleString('id-ID') %></div>
+            </div>
+          </div>
+
+          <!-- Daftar Riwayat Mutasi -->
+          <% if (riwayatTabungan && riwayatTabungan.length > 0) { %>
+            <div class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+              <% riwayatTabungan.forEach(tb => { %>
+                <div class="p-3.5 rounded-2xl border border-slate-200/80 flex items-center justify-between text-xs">
+                  <div>
+                    <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full <%= tb.tipe === 'Setor' ? 'bg-emerald-500' : 'bg-rose-500' %>"></span>
+                      <%= tb.tipe %> Tabungan
+                    </div>
+                    <div class="text-[11px] text-slate-500 mt-0.5"><%= tb.tanggal %> • <span class="font-mono"><%= tb.nomorKwitansi %></span></div>
+                  </div>
+                  <div class="font-extrabold <%= tb.tipe === 'Setor' ? 'text-emerald-600' : 'text-rose-600' %>">
+                    <%= tb.tipe === 'Setor' ? '+' : '-' %> Rp <%= tb.nominal.toLocaleString('id-ID') %>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <div class="text-center py-8 text-xs text-slate-500">
+              Belum ada riwayat transaksi tabungan untuk santri ini.
+            </div>
+          <% } %>
+        </div>
+
+      </div>
+    <% } %>
+
   </main>
+
+  <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500">
+    &copy; 2026 <strong>SIKMA</strong> — Sistem Informasi Keuangan Madrasah JIC.
+  </footer>
 
 </body>
 </html>

@@ -1,0 +1,1841 @@
+<!-- MODAL PANDUAN & TUTORIAL ADMIN SIKMA LENGKAP + TUR VISUAL INTERAKTIF -->
+<div id="sikmaTutorialModal" class="sikma-tut-overlay" style="display: none;">
+  <div class="sikma-tut-container">
+    <!-- Header Modal -->
+    <div class="sikma-tut-header">
+      <div class="sikma-tut-header-title">
+        <div class="sikma-tut-header-icon">
+          <i class="bi bi-journal-bookmark-fill"></i>
+        </div>
+        <div>
+          <h2>Pusat Panduan Visual & SOP Operasional Admin SIKMA JIC</h2>
+          <p>Dilengkapi tampilan ilustrasi persis seperti halaman asli & fitur <strong>"Tunjukkan di Layar"</strong> bagi pengguna non-IT</p>
+        </div>
+      </div>
+      <div class="sikma-tut-header-actions">
+        <button type="button" class="btn-sikma-start-tour" onclick="startCurrentSikmaPageTour()" title="Mulai penunjuk interaktif pada halaman yang sedang Anda buka">
+          <i class="bi bi-magic"></i> Tur Halaman Ini
+        </button>
+        <div class="sikma-tut-search-box">
+          <i class="bi bi-search"></i>
+          <input type="text" id="sikmaTutorialSearchInput" placeholder="Cari topik (misal: tagihan, tabungan, spmb, naik kelas)..." oninput="filterSikmaTutorialSearch(this.value)">
+        </div>
+        <button type="button" class="sikma-tut-close-btn" onclick="closeSikmaTutorialModal()" title="Tutup Panduan (Esc)">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Body Modal: Sidebar Kategori + Area Materi -->
+    <div class="sikma-tut-body">
+      <!-- Navigasi Kategori Kiri -->
+      <div class="sikma-tut-sidebar" id="sikmaTutorialSidebar">
+        <div class="sikma-tut-nav-group">PENDAHULUAN & ATURAN</div>
+        <button class="sikma-tut-nav-btn active" data-target="stut-intro" onclick="switchSikmaTutorialTab('stut-intro', this)">
+          <i class="bi bi-compass"></i> <span>1. Peta Layar & Alur SIKMA</span>
+        </button>
+        <button class="sikma-tut-nav-btn" data-target="stut-warning" onclick="switchSikmaTutorialTab('stut-warning', this)">
+          <i class="bi bi-exclamation-triangle-fill" style="color: #ef4444;"></i> <span>2. Pantangan Wajib Tahu</span>
+        </button>
+
+        <div class="sikma-tut-nav-group">DATA & INTEGRASI SPMB</div>
+        <button class="sikma-tut-nav-btn" data-target="stut-dashboard" onclick="switchSikmaTutorialTab('stut-dashboard', this)">
+          <i class="bi bi-speedometer2"></i> <span>3. Visual Dashboard Gabungan</span>
+        </button>
+        <button class="sikma-tut-nav-btn" data-target="stut-import" onclick="switchSikmaTutorialTab('stut-import', this)">
+          <i class="bi bi-database-fill-down"></i> <span>4. Visual Tarik Data SPMB & Santri</span>
+        </button>
+        <button class="sikma-tut-nav-btn" data-target="stut-tagihan" onclick="switchSikmaTutorialTab('stut-tagihan', this)">
+          <i class="bi bi-receipt"></i> <span>5. Visual Tagihan & Tunggakan</span>
+        </button>
+
+        <div class="sikma-tut-nav-group">TRANSAKSI & PEMBUKUAN</div>
+        <button class="sikma-tut-nav-btn" data-target="stut-transaksi" onclick="switchSikmaTutorialTab('stut-transaksi', this)">
+          <i class="bi bi-plus-circle"></i> <span>6. Visual Input Umum (7 Jenis)</span>
+        </button>
+        <button class="sikma-tut-nav-btn" data-target="stut-tabungan" onclick="switchSikmaTutorialTab('stut-tabungan', this)">
+          <i class="bi bi-piggy-bank"></i> <span>7. Visual Tabungan & Infak Harian</span>
+        </button>
+        <button class="sikma-tut-nav-btn" data-target="stut-laporan" onclick="switchSikmaTutorialTab('stut-laporan', this)">
+          <i class="bi bi-printer"></i> <span>8. Visual Laporan F4 & Kwitansi</span>
+        </button>
+
+        <div class="sikma-tut-nav-group">KONFIGURASI & BANTUAN</div>
+        <button class="sikma-tut-nav-btn" data-target="stut-superadmin" onclick="switchSikmaTutorialTab('stut-superadmin', this)">
+          <i class="bi bi-shield-lock"></i> <span>9. Visual Super Admin & Naik Kelas</span>
+        </button>
+        <button class="sikma-tut-nav-btn" data-target="stut-faq" onclick="switchSikmaTutorialTab('stut-faq', this)">
+          <i class="bi bi-question-circle"></i> <span>10. Tanya Jawab (FAQ)</span>
+        </button>
+      </div>
+
+      <!-- Konten Materi Kanan -->
+      <div class="sikma-tut-content" id="sikmaTutorialContentArea">
+
+        <!-- 1. PETA LAYAR & ALUR SIKMA -->
+        <div class="sikma-tut-section active" id="stut-intro">
+          <div class="stut-badge-header">BAB 1 • PENGENALAN VISUAL UNTUK PEMULA / NON-IT</div>
+          <h3>Mengenal Tata Letak Layar & Alur Kerja Otomatis SIKMA</h3>
+          <p class="stut-lead">
+            <strong>SIKMA (Sistem Informasi Keuangan Madrasah)</strong> adalah pusat pembukuan operasional harian untuk seluruh unit di bawah Madrasah JIC (<strong>Madrasah/Umum, PAUDQu, TPQ, dan MDT</strong>). Di dalam panduan ini, setiap tombol digambarkan <strong>persis seperti bentuk aslinya</strong> dan dilengkapi tombol <span class="smock-tour-pill"><i class="bi bi-bullseye"></i> Tunjukkan di Layar</span>.
+          </p>
+
+          <!-- VISUAL MOCKUP TATA LETAK SIKMA -->
+          <div class="sui-mockup-frame">
+            <div class="sui-mockup-titlebar">
+              <span class="sdot-red"></span><span class="sdot-yellow"></span><span class="sdot-green"></span>
+              <span class="sui-mockup-url">Gambaran Layar Website Admin SIKMA JIC</span>
+            </div>
+            <div style="display: flex; flex-direction: column; background: #f8fafc;">
+              <!-- Mock Topbar SIKMA -->
+              <div style="background: #fff; border-bottom: 1px solid #e2e8f0; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="background: #4f46e5; color: #fff; padding: 4px 8px; border-radius: 6px;"><i class="bi bi-wallet2"></i></span>
+                  <strong style="color: #4f46e5; font-size: 15px;">SIKMA</strong>
+                  <span style="font-size: 11px; color: #94a3b8; border-left: 1px solid #e2e8f0; padding-left: 8px;">Keuangan Madrasah</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <span style="background: #f59e0b; color: #fff; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;"><span class="smock-num">1</span> <i class="bi bi-magic"></i> Tur Halaman</span>
+                  <span style="background: #059669; color: #fff; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;"><span class="smock-num">2</span> <i class="bi bi-book-half"></i> Panduan Admin</span>
+                  <span style="background: #f1f5f9; color: #475569; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;"><span class="smock-num">3</span> <i class="bi bi-clock-history"></i> History</span>
+                  <span style="background: #f1f5f9; color: #334155; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;"><span class="smock-num">4</span> Admin &#9662;</span>
+                </div>
+              </div>
+              <!-- Mock Body: Sidebar + Main -->
+              <div style="display: flex; padding: 14px; gap: 14px; flex-wrap: wrap;">
+                <div style="width: 185px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; font-size: 11.5px;">
+                  <div style="font-size: 10px; font-weight: 800; color: #94a3b8; margin-bottom: 6px;"><span class="smock-num">5</span> MENU UTAMA</div>
+                  <div style="padding: 5px 8px; background: #eef2ff; color: #4f46e5; border-radius: 8px; font-weight: 700; margin-bottom: 3px;"><i class="bi bi-speedometer2"></i> Dashboard Gabungan</div>
+                  <div style="padding: 5px 8px; color: #475569;"><i class="bi bi-plus-circle"></i> Input Umum</div>
+                  <div style="padding: 5px 8px; color: #475569;"><i class="bi bi-file-earmark-text"></i> Laporan Semua</div>
+                  <div style="padding: 5px 8px; color: #475569;"><i class="bi bi-piggy-bank"></i> Laporan Tabungan</div>
+                  <div style="padding: 5px 8px; color: #475569;"><i class="bi bi-heart"></i> Laporan Infak Harian</div>
+                  <div style="padding: 5px 8px; color: #475569;"><i class="bi bi-people"></i> Data Santri</div>
+                  <div style="padding: 5px 8px; color: #475569;"><i class="bi bi-receipt"></i> Input Data Tagihan</div>
+                  <div style="padding: 5px 8px; color: #475569;"><i class="bi bi-exclamation-square"></i> Data Tunggakan</div>
+                </div>
+                <div style="flex: 1; min-width: 240px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px;">
+                  <div style="font-weight: 800; color: #1e293b; margin-bottom: 6px;"><span class="smock-num">6</span> Area Kerja Utama</div>
+                  <p style="font-size: 12px; color: #64748b; margin: 0;">Menampilkan formulir, tabel, dan laporan sesuai menu yang Anda klik di sebelah kiri.</p>
+                </div>
+              </div>
+            </div>
+            <div class="sui-mockup-legend">
+              <div><span class="smock-num">1</span> <strong>Tombol Tur Halaman (Kuning):</strong> Klik ini di halaman mana saja jika Anda bingung; sistem akan langsung menyorot bagian-bagian halaman tersebut satu per satu!</div>
+              <div><span class="smock-num">2</span> <strong>Tombol Panduan Admin (Hijau):</strong> Membuka buku petunjuk lengkap ini kapan saja.</div>
+              <div><span class="smock-num">3</span> <strong>Tombol History:</strong> Melihat riwayat aktivitas cepat yang baru saja dilakukan di sistem.</div>
+              <div><span class="smock-num">4</span> <strong>Menu Profil (Kanan Atas):</strong> Klik nama Anda untuk masuk ke menu <em>Kelola Pengguna (Super Admin)</em> atau <em>Keluar (Logout)</em>.</div>
+              <div><span class="smock-num">5</span> <strong>Menu Kiri (Sidebar):</strong> Daftar halaman utama SIKMA serta tombol integrasi <strong>Tarik Data (SPMB)</strong> dan <strong>Buka Web SPMB</strong>.</div>
+            </div>
+          </div>
+
+          <!-- DIAGRAM ALUR OTOMATIS SIKMA -->
+          <div class="stut-step-box">
+            <h4>Alur Kerja Otomatis SIKMA (Dari Penerimaan Santri hingga Naik Kelas)</h4>
+            <div class="svisual-flow">
+              <div class="svflow-box svflow-indigo">
+                <span class="svflow-step">TAHAP 1</span>
+                <i class="bi bi-database-fill-down"></i>
+                <strong>Tarik Data / Import Santri</strong>
+                <span>Ambil santri dari SPMB, Excel, atau input manual ke Kelas</span>
+              </div>
+              <div class="svflow-arrow"><i class="bi bi-arrow-right"></i></div>
+              <div class="svflow-box svflow-purple">
+                <span class="svflow-step">TAHAP 2</span>
+                <i class="bi bi-receipt"></i>
+                <strong>Input Data Tagihan</strong>
+                <span>Buat aturan SPP/Kegiatan per lembaga (otomatis menagih santri)</span>
+              </div>
+              <div class="svflow-arrow"><i class="bi bi-arrow-right"></i></div>
+              <div class="svflow-box svflow-emerald">
+                <span class="svflow-step">TAHAP 3</span>
+                <i class="bi bi-plus-circle-fill"></i>
+                <strong>Input Umum (Kasir)</strong>
+                <span>Catat bayar SPP, cicilan SPMB, Tabungan, Infak, & Pengeluaran</span>
+              </div>
+              <div class="svflow-arrow"><i class="bi bi-arrow-right"></i></div>
+              <div class="svflow-box svflow-amber">
+                <span class="svflow-step">TAHAP 4</span>
+                <i class="bi bi-file-earmark-check-fill"></i>
+                <strong>Tunggakan & Laporan F4</strong>
+                <span>Tunggakan otomatis terpotong & Laporan Bulanan F4 siap cetak</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. PANTANGAN WAJIB TAHU -->
+        <div class="sikma-tut-section" id="stut-warning">
+          <div class="stut-badge-header" style="background: #fef2f2; color: #dc2626;">BAB 2 • WAJIB DIBACA ADMIN BARU</div>
+          <h3>5 Pantangan & Aturan Emas di SIKMA Agar Pembukuan Tidak Kacau</h3>
+          <p class="stut-lead">
+            Karena seluruh data di SIKMA saling terhubung otomatis, harap perhatikan 5 aturan krusial berikut sebelum menghapus atau mengeksekusi tombol penting:
+          </p>
+
+          <div class="stut-callout stut-callout-danger">
+            <div class="stut-callout-icon"><i class="bi bi-exclamation-octagon-fill"></i></div>
+            <div>
+              <h4>1. JANGAN Klik "Eksekusi Tutup Buku Paripurna (SPMB)" Sebelum Masa SPMB Benar-Benar Berakhir!</h4>
+              <p>Di menu <strong>Tarik Data (SPMB)</strong> bagian paling bawah terdapat kotak merah <strong>Migrasi & Tutup Buku SPMB</strong>. Tombol merah itu hanya boleh diklik <u>1 kali di akhir musim pendaftaran</u> karena akan menarik seluruh saldo fisik kas panitia SPMB dan mengubah seluruh sisa tunggakan SPMB menjadi tagihan permanen SIKMA. Jika hanya ingin menarik daftar nama santri baru selama masa pendaftaran, cukup gunakan tombol biru <strong>Tarik Data Sekarang</strong> di kotak sebelah kiri.</p>
+            </div>
+          </div>
+
+          <div class="stut-callout stut-callout-warning">
+            <div class="stut-callout-icon"><i class="bi bi-trash3-fill"></i></div>
+            <div>
+              <h4>2. Hati-hati Menghapus "Aturan Tagihan" di Menu Input Data Tagihan!</h4>
+              <p>Satu baris aturan tagihan di menu <strong>Input Data Tagihan</strong> (misal: <em>SPP Juli PAUDQu</em>) berlaku untuk <strong>seluruh santri di lembaga tersebut</strong>. Jangan menghapus aturan tagihan jika sudah ada santri yang mencicil/membayarnya! Jika hanya 1 santri tertentu yang bebas biaya (misal anak yatim/beasiswa), jangan hapus aturan tagihannya—cukup kecualikan santri tersebut saat di form transaksi.</p>
+            </div>
+          </div>
+
+          <div class="stut-callout stut-callout-info">
+            <div class="stut-callout-icon"><i class="bi bi-arrow-up-circle-fill"></i></div>
+            <div>
+              <h4>3. Fitur "Kenaikan Kelas Massal" (Super Admin) Tidak Bisa Dibatalkan (Undo)</h4>
+              <p>Saat pergantian tahun ajaran, Super Admin menggunakan menu <strong>Kenaikan Kelas</strong> untuk memindahkan santri (misal dari <code>MDT 1</code> ke <code>MDT 2</code> atau ke <code>LULUS / ALUMNI</code>). Pastikan urutan pemetaan kelas dari kelas tertinggi (kelas akhir diluluskan dulu) sudah diperiksa dengan teliti sebelum klik Eksekusi.</p>
+            </div>
+          </div>
+
+          <div class="stut-grid-2">
+            <div class="stut-card">
+              <h5><i class="bi bi-building" style="color: #4f46e5;"></i> 4. Jangan Salah Pilih "Satuan Pendidikan"</h5>
+              <p>Di SIKMA terdapat 4 kas lembaga: <strong>Madrasah (Induk/Umum), PAUDQu, TPQ, dan MDT</strong>. Saat menginput transaksi, pastikan Anda memilih Satuan Pendidikan yang tepat karena saldo kas masing-masing lembaga dihitung terpisah.</p>
+            </div>
+            <div class="stut-card">
+              <h5><i class="bi bi-bank" style="color: #0d9488;"></i> 5. Gunakan "Setor ke Madrasah" untuk Transfer Antar Unit</h5>
+              <p>Jika unit PAUDQu/TPQ/MDT menyetorkan uang kas ke kas induk Madrasah, pilih jenis transaksi <strong>Setoran ke Madrasah</strong> di form Input Umum. Sistem otomatis mencatat Pengeluaran di unit tersebut <u>sekaligus</u> Pemasukan di kas Madrasah!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. VISUAL DASHBOARD GABUNGAN -->
+        <div class="sikma-tut-section" id="stut-dashboard">
+          <div class="stut-badge-header">BAB 3 • VISUAL DASHBOARD GABUNGAN</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+            <h3 style="margin: 0;">Cara Membaca Dashboard Keuangan Gabungan</h3>
+            <button type="button" class="btn-stour-jump" onclick="launchSikmaGuidedTour('dashboard')">
+              <i class="bi bi-magic"></i> Buka Dashboard & Tunjukkan Bagiannya
+            </button>
+          </div>
+          <p class="stut-lead">
+            Halaman <strong>Dashboard Gabungan</strong> menampilkan total uang kas dari seluruh lembaga (Madrasah, PAUDQu, TPQ, MDT) secara real-time.
+          </p>
+
+          <!-- VISUAL MOCKUP DASHBOARD SIKMA -->
+          <div class="sui-mockup-frame">
+            <div class="sui-mockup-titlebar">
+              <i class="bi bi-speedometer2" style="color: #4f46e5;"></i>
+              <span class="sui-mockup-url">Visual Halaman Dashboard Gabungan SIKMA</span>
+            </div>
+            <div style="padding: 18px; background: #fff;">
+              <!-- 3 Kartu Atas -->
+              <div class="stut-grid-3" style="margin-bottom: 16px;">
+                <div style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; padding: 14px 18px; border-radius: 14px;">
+                  <div style="font-size: 11px; font-weight: 700; opacity: 0.9;"><span class="smock-num">1</span> Total Pemasukan</div>
+                  <div style="font-size: 19px; font-weight: 800; margin-top: 4px;">Rp 120.000.000</div>
+                </div>
+                <div style="background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff; padding: 14px 18px; border-radius: 14px;">
+                  <div style="font-size: 11px; font-weight: 700; opacity: 0.9;"><span class="smock-num">2</span> Total Pengeluaran</div>
+                  <div style="font-size: 19px; font-weight: 800; margin-top: 4px;">Rp 35.000.000</div>
+                </div>
+                <div style="background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; padding: 14px 18px; border-radius: 14px;">
+                  <div style="font-size: 11px; font-weight: 700; opacity: 0.9;"><span class="smock-num">3</span> Saldo Kas</div>
+                  <div style="font-size: 19px; font-weight: 800; margin-top: 4px;">Rp 85.000.000</div>
+                </div>
+              </div>
+              <!-- Tabel Rekap Per Lembaga -->
+              <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+                <div style="background: #f8fafc; padding: 10px 14px; font-size: 12.5px; font-weight: 700; border-bottom: 1px solid #e2e8f0;">
+                  <i class="bi bi-grid-fill" style="color: #6366f1;"></i> Rekapitulasi Kas Per Lembaga
+                </div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                  <tr style="background: #f8fafc; color: #64748b; border-bottom: 1px solid #e2e8f0;">
+                    <th style="padding: 8px 12px; text-align: left;">Nama Lembaga</th>
+                    <th style="padding: 8px 12px; text-align: right;">Total Pemasukan</th>
+                    <th style="padding: 8px 12px; text-align: right;">Total Pengeluaran</th>
+                    <th style="padding: 8px 12px; text-align: right;">Saldo Akhir</th>
+                    <th style="padding: 8px 12px; text-align: center;">Aksi</th>
+                  </tr>
+                  <tr>
+                    <td style="padding: 10px 12px; font-weight: 700;">PAUDQu</td>
+                    <td style="padding: 10px 12px; text-align: right; color: #059669; font-weight: 700;">Rp 30.000.000</td>
+                    <td style="padding: 10px 12px; text-align: right; color: #e11d48; font-weight: 700;">Rp 8.000.000</td>
+                    <td style="padding: 10px 12px; text-align: right; color: #4f46e5; font-weight: 800;">Rp 22.000.000</td>
+                    <td style="padding: 10px 12px; text-align: center;">
+                      <span style="border: 1px solid #cbd5e1; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;">
+                        <span class="smock-num">4</span> <i class="bi bi-eye"></i> Detail
+                      </span>
+                    </td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+            <div class="sui-mockup-legend">
+              <div><span class="smock-num">1</span>, <span class="smock-num">2</span>, <span class="smock-num">3</span> <strong>Kartu Ringkasan Global:</strong> Gabungan seluruh uang masuk, uang keluar, dan sisa saldo kas dari keempat lembaga.</div>
+              <div><span class="smock-num">4</span> <strong>Tombol Detail pada Tabel Lembaga:</strong> Klik tombol <strong><i class="bi bi-eye"></i> Detail</strong> di sebelah kanan baris lembaga (Madrasah, PAUDQu, TPQ, atau MDT) untuk langsung membuka rincian mutasi laporan keuangan khusus lembaga tersebut!</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. VISUAL TARIK DATA SPMB & SANTRI -->
+        <div class="sikma-tut-section" id="stut-import">
+          <div class="stut-badge-header">BAB 4 • VISUAL TARIK DATA SPMB & DATA SANTRI</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+            <h3 style="margin: 0;">Cara Menarik Data dari Web SPMB & Mengelola Data Santri</h3>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn-stour-jump" onclick="launchSikmaGuidedTour('import')">
+                <i class="bi bi-bullseye"></i> Tunjukkan Halaman Tarik Data (SPMB)
+              </button>
+              <button type="button" class="btn-stour-jump" onclick="launchSikmaGuidedTour('santri')" style="background: #eef2ff; color: #4338ca; border-color: #c7d2fe;">
+                <i class="bi bi-bullseye"></i> Tunjukkan Halaman Data Santri
+              </button>
+            </div>
+          </div>
+          <p class="stut-lead">
+            Bagaimana cara memasukkan data santri ke SIKMA? Buka menu <strong><i class="bi bi-database-fill-down"></i> Tarik Data (SPMB)</strong> di sidebar kiri. Terdapat 3 kotak cara input + 1 kotak Tutup Buku di bagian bawah:
+          </p>
+
+          <!-- VISUAL MOCKUP HALAMAN TARIK DATA -->
+          <div class="sui-mockup-frame">
+            <div class="sui-mockup-titlebar">
+              <i class="bi bi-cloud-arrow-down-fill" style="color: #4f46e5;"></i>
+              <span class="sui-mockup-url">Visual Halaman "Tarik Data (SPMB)" (3 Cara Input Santri & 1 Tombol Tutup Buku)</span>
+            </div>
+            <div style="padding: 18px; background: #fff;">
+              <div class="stut-grid-3" style="margin-bottom: 14px;">
+                <!-- Kotak 1 -->
+                <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; background: #f8fafc;">
+                  <div style="font-weight: 800; color: #4f46e5; font-size: 13px; margin-bottom: 6px;"><span class="smock-num">1</span> Integrasi API spmb.mjic.sch.id</div>
+                  <p style="font-size: 11.5px; color: #64748b; margin-bottom: 10px;">Menarik otomatis data anak yang mendaftar online di web SPMB tanpa duplikat.</p>
+                  <div style="background: #4f46e5; color: #fff; padding: 7px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; text-align: center; margin-bottom: 6px;">
+                    <i class="bi bi-lightning-fill"></i> Tarik Data Sekarang
+                  </div>
+                  <div style="background: #e2e8f0; color: #334155; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; text-align: center;">
+                    <i class="bi bi-clock-history"></i> Lihat Arsip SPMB
+                  </div>
+                </div>
+                <!-- Kotak 2 -->
+                <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; background: #f8fafc;">
+                  <div style="font-weight: 800; color: #059669; font-size: 13px; margin-bottom: 6px;"><span class="smock-num">2</span> Unggah File Excel / CSV</div>
+                  <p style="font-size: 11.5px; color: #64748b; margin-bottom: 10px;">Upload file Excel dengan 3 kolom: <code>Nama Santri</code>, <code>Kelas</code>, dan <code>Lembaga</code>.</p>
+                  <div style="background: #059669; color: #fff; padding: 7px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; text-align: center;">
+                    <i class="bi bi-upload"></i> Upload & Proses Data
+                  </div>
+                </div>
+                <!-- Kotak 3 -->
+                <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; background: #f8fafc;">
+                  <div style="font-weight: 800; color: #0284c7; font-size: 13px; margin-bottom: 6px;"><span class="smock-num">3</span> Input Santri Manual</div>
+                  <p style="font-size: 11.5px; color: #64748b; margin-bottom: 10px;">Ketik Nama Lengkap, pilih Lembaga, dan ketik Kelas untuk menambah 1 santri.</p>
+                  <div style="background: #0284c7; color: #fff; padding: 7px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; text-align: center;">
+                    <i class="bi bi-save-fill"></i> Simpan Santri
+                  </div>
+                </div>
+              </div>
+
+              <!-- Kotak Merah Bawah -->
+              <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div style="max-width: 650px;">
+                  <div style="font-weight: 800; color: #be123c; font-size: 13.5px;"><span class="smock-num">4</span> <i class="bi bi-box-arrow-in-down-right"></i> Migrasi & Tutup Buku SPMB (Aksi Akhir Musim Pendaftaran)</div>
+                  <div style="font-size: 11.5px; color: #e11d48;">Menarik Saldo Fisik Kas Panitia SPMB, memigrasi semua santri, dan mengubah sisa tunggakan SPMB menjadi Tagihan permanen SIKMA.</div>
+                </div>
+                <span style="background: #e11d48; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700;">
+                  <i class="bi bi-exclamation-triangle-fill"></i> Eksekusi Tutup Buku Paripurna
+                </span>
+              </div>
+            </div>
+            <div class="sui-mockup-legend">
+              <div><span class="smock-num">1</span> <strong>Tarik Data Sekarang (Biru):</strong> Aman diklik kapan saja untuk menyinkronkan pendaftar terbaru dari web SPMB ke SIKMA.</div>
+              <div><span class="smock-num">4</span> <strong>Eksekusi Tutup Buku Paripurna (Merah):</strong> <u>Hanya klik di akhir periode pendaftaran SPMB</u> saat panitia SPMB menyerahkan pembukuan sepenuhnya ke bendahara SIKMA.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. VISUAL TAGIHAN & TUNGGAKAN -->
+        <div class="sikma-tut-section" id="stut-tagihan">
+          <div class="stut-badge-header">BAB 5 • VISUAL TAGIHAN & TUNGGAKAN</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+            <h3 style="margin: 0;">Panduan Visual Menu "Input Data Tagihan" & "Data Tunggakan"</h3>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn-stour-jump" onclick="launchSikmaGuidedTour('tagihan')">
+                <i class="bi bi-bullseye"></i> Tunjukkan Halaman Tagihan
+              </button>
+              <button type="button" class="btn-stour-jump" onclick="launchSikmaGuidedTour('tunggakan')" style="background: #eef2ff; color: #4338ca; border-color: #c7d2fe;">
+                <i class="bi bi-bullseye"></i> Tunjukkan Halaman Tunggakan
+              </button>
+            </div>
+          </div>
+          <p class="stut-lead">
+            Di SIKMA, Anda tidak perlu membuat tagihan SPP satu per satu untuk ratusan santri. Cukup buat <strong>1 aturan tagihan untuk 1 lembaga</strong> di menu <strong>Input Data Tagihan</strong>, maka seluruh santri di lembaga tersebut otomatis tertagih!
+          </p>
+
+          <!-- VISUAL MOCKUP INPUT DATA TAGIHAN -->
+          <div class="sui-mockup-frame">
+            <div class="sui-mockup-titlebar">
+              <i class="bi bi-receipt" style="color: #4f46e5;"></i>
+              <span class="sui-mockup-url">Visual 1: Halaman "Input Data Tagihan" (Kiri: Buat Tagihan, Kanan: Daftar Tagihan)</span>
+            </div>
+            <div style="padding: 18px; background: #fff; display: flex; gap: 16px; flex-wrap: wrap;">
+              <!-- Kiri: Form Buat Tagihan -->
+              <div style="width: 240px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; background: #f8fafc;">
+                <div style="font-weight: 800; font-size: 13px; color: #1e293b; margin-bottom: 10px;"><span class="smock-num">1</span> Buat Tagihan Baru</div>
+                <div style="font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 3px;">LEMBAGA *</div>
+                <div style="background: #fff; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 8px;">PAUDQu &#9662;</div>
+                <div style="font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 3px;">NAMA TAGIHAN *</div>
+                <div style="background: #fff; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 8px;">SPP Agustus 2026</div>
+                <div style="font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 3px;">NOMINAL (RP) *</div>
+                <div style="background: #fff; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 10px;">150000</div>
+                <div style="background: #4f46e5; color: #fff; padding: 7px; border-radius: 8px; font-size: 12px; font-weight: 700; text-align: center;">
+                  <i class="bi bi-save-fill"></i> Simpan Tagihan
+                </div>
+              </div>
+              <!-- Kanan: Tabel Daftar Tagihan -->
+              <div style="flex: 1; min-width: 260px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+                <div style="font-weight: 800; font-size: 13px; color: #1e293b; margin-bottom: 10px;"><span class="smock-num">2</span> Daftar Pengaturan Tagihan</div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                  <tr style="background: #f8fafc; color: #64748b; border-bottom: 1px solid #e2e8f0;">
+                    <th style="padding: 8px; text-align: left;">Nama Tagihan</th>
+                    <th style="padding: 8px; text-align: left;">Lembaga</th>
+                    <th style="padding: 8px; text-align: right;">Nominal</th>
+                    <th style="padding: 8px; text-align: center;">Aksi</th>
+                  </tr>
+                  <tr style="border-bottom: 1px solid #f1f5f9;">
+                    <td style="padding: 8px;">
+                      <strong>SPP Agustus 2026</strong><br>
+                      <span style="font-size: 10px; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: #64748b;">Progress Lunas: 12/45 Santri</span>
+                    </td>
+                    <td style="padding: 8px;">PAUDQu</td>
+                    <td style="padding: 8px; text-align: right; font-weight: 700;">Rp 150.000</td>
+                    <td style="padding: 8px; text-align: center;">
+                      <span style="color: #6366f1; margin-right: 6px;"><i class="bi bi-pencil-fill"></i></span>
+                      <span style="color: #f43f5e;"><i class="bi bi-trash3-fill"></i></span>
+                    </td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+            <div class="sui-mockup-legend">
+              <div><span class="smock-num">1</span> <strong>Form Buat Tagihan Baru:</strong> Pilih Lembaga (PAUDQu/TPQ/MDT), ketik Nama Tagihan & Nominal, lalu klik Simpan.</div>
+              <div><span class="smock-num">2</span> <strong>Progress Lunas:</strong> Di tabel kanan, sistem otomatis menampilkan berapa santri yang sudah melunasi tagihan tersebut. Jika seluruh santri sudah lunas, akan muncul badge hijau <strong>LUNAS 100%</strong>.</div>
+            </div>
+          </div>
+
+          <!-- VISUAL MOCKUP DATA TUNGGAKAN -->
+          <div class="sui-mockup-frame">
+            <div class="sui-mockup-titlebar">
+              <i class="bi bi-exclamation-square-fill" style="color: #e11d48;"></i>
+              <span class="sui-mockup-url">Visual 2: Halaman "Data Tunggakan" (Gabungan Tunggakan SIKMA & Tunggakan SPMB)</span>
+            </div>
+            <div style="padding: 16px; background: #fff; overflow-x: auto;">
+              <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                <tr style="background: #f8fafc; color: #64748b; border-bottom: 1px solid #e2e8f0;">
+                  <th style="padding: 8px;">Nama Santri</th>
+                  <th style="padding: 8px;">Kelas</th>
+                  <th style="padding: 8px; text-align: center;">Asal Tagihan</th>
+                  <th style="padding: 8px;">Nama Tagihan</th>
+                  <th style="padding: 8px; text-align: right;">Sisa Tunggakan</th>
+                  <th style="padding: 8px; text-align: center;">Aksi</th>
+                </tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td style="padding: 8px; font-weight: 700;">AHMAD FAUZAN</td>
+                  <td style="padding: 8px;">PAUDQu A</td>
+                  <td style="padding: 8px; text-align: center;">
+                    <span style="background: #dbeafe; color: #1d4ed8; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 800;"><span class="smock-num">A</span> <i class="bi bi-cloud-download"></i> SPMB</span>
+                  </td>
+                  <td style="padding: 8px;">Tunggakan Pendaftaran Baru</td>
+                  <td style="padding: 8px; text-align: right; color: #e11d48; font-weight: 800;">Rp 500.000</td>
+                  <td style="padding: 8px; text-align: center;">
+                    <span style="background: #2563eb; color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;"><span class="smock-num">C</span> <i class="bi bi-wallet2"></i> Bayar</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px; font-weight: 700;">AISYAH PUTRI</td>
+                  <td style="padding: 8px;">TPQ A</td>
+                  <td style="padding: 8px; text-align: center;">
+                    <span style="background: #f1f5f9; color: #64748b; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 800;"><span class="smock-num">B</span> <i class="bi bi-server"></i> SIKMA</span>
+                  </td>
+                  <td style="padding: 8px;">SPP Agustus 2026</td>
+                  <td style="padding: 8px; text-align: right; color: #e11d48; font-weight: 800;">Rp 150.000</td>
+                  <td style="padding: 8px; text-align: center;">
+                    <span style="background: #4f46e5; color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;"><i class="bi bi-wallet2"></i> Bayar</span>
+                  </td>
+                </tr>
+              </table>
+            </div>
+            <div class="sui-mockup-legend">
+              <div><span class="smock-num">A</span> <strong>Badge Biru (SPMB):</strong> Menandakan hutang tersebut berasal dari sisa biaya pendaftaran awal di web SPMB.</div>
+              <div><span class="smock-num">B</span> <strong>Badge Abu-abu (SIKMA):</strong> Menandakan hutang tersebut berasal dari tagihan bulanan/kegiatan di SIKMA.</div>
+              <div><span class="smock-num">C</span> <strong>Tombol Bayar:</strong> Klik tombol ini untuk langsung menuju ke halaman kasir (<em>Input Umum</em>) guna melunasi tunggakan tersebut.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. VISUAL INPUT UMUM (7 JENIS TRANSAKSI) -->
+        <div class="sikma-tut-section" id="stut-transaksi">
+          <div class="stut-badge-header">BAB 6 • VISUAL HALAMAN INPUT UMUM (KASIR)</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+            <h3 style="margin: 0;">Panduan Visual Form "Input Umum" (7 Jenis Transaksi SIKMA)</h3>
+            <button type="button" class="btn-stour-jump" onclick="launchSikmaGuidedTour('transaksi')">
+              <i class="bi bi-magic"></i> Buka Form Input Umum & Pandu Saya
+            </button>
+          </div>
+          <p class="stut-lead">
+            Menu <strong><i class="bi bi-plus-circle"></i> Input Umum</strong> adalah halaman paling sering digunakan sehari-hari. Perhatikan urutan nomor <span class="smock-num">1</span> sampai <span class="smock-num">5</span> pada gambar form di bawah ini:
+          </p>
+
+          <!-- VISUAL MOCKUP FORM INPUT UMUM -->
+          <div class="sui-mockup-frame">
+            <div class="sui-mockup-titlebar">
+              <i class="bi bi-pencil-square" style="color: #4f46e5;"></i>
+              <span class="sui-mockup-url">Visual Form Catat Transaksi di Menu "Input Umum"</span>
+            </div>
+            <div style="padding: 18px; background: #fff;">
+              <div class="stut-grid-2" style="margin-bottom: 12px;">
+                <div>
+                  <label style="font-size: 11px; font-weight: 800; color: #64748b; display: block; margin-bottom: 4px;"><span class="smock-num">1</span> TANGGAL TRANSAKSI *</label>
+                  <div style="border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 10px; font-size: 12.5px;">21/11/2026</div>
+                </div>
+                <div>
+                  <label style="font-size: 11px; font-weight: 800; color: #64748b; display: block; margin-bottom: 4px;"><span class="smock-num">2</span> SATUAN PENDIDIKAN (PILIH DULU!) *</label>
+                  <div style="border: 2px solid #4f46e5; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; color: #4f46e5; background: #eef2ff;">
+                    PAUDQu / TPQ / MDT / Madrasah &#9662;
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-bottom: 14px;">
+                <label style="font-size: 11px; font-weight: 800; color: #64748b; display: block; margin-bottom: 4px;"><span class="smock-num">3</span> JENIS TRANSAKSI (MUNCUL SETELAH PILIH SATUAN PENDIDIKAN) *</label>
+                <div style="border: 2px solid #059669; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; color: #059669; background: #ecfdf5;">
+                  Pembayaran Tagihan Santri (SPP / Kegiatan) &#9662;
+                </div>
+              </div>
+
+              <!-- Kotak Detail Pembayaran Tagihan Santri -->
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+                <div style="font-size: 11.5px; font-weight: 800; color: #4f46e5; margin-bottom: 10px;"><i class="bi bi-person-fill"></i> DETAIL PEMBAYARAN TAGIHAN SANTRI</div>
+                <div class="stut-grid-2" style="margin-bottom: 10px;">
+                  <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #64748b;">Kelas:</div>
+                    <div style="background: #fff; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 8px; font-size: 12px;">PAUDQu A &#9662;</div>
+                  </div>
+                  <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #64748b;">Nama Santri:</div>
+                    <div style="background: #fff; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;">AHMAD FAUZAN &#9662;</div>
+                  </div>
+                </div>
+                <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; font-size: 12px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px; margin-bottom: 6px;">
+                    <span style="font-weight: 700; color: #475569;"><span class="smock-num">4</span> Centang Tagihan yang Ingin Dibayar:</span>
+                    <span style="background: #eef2ff; color: #4f46e5; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;">+ Tambah Tagihan Manual</span>
+                  </div>
+                  <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 0;">
+                    <label><input type="checkbox" checked> <strong>SPP Juli 2026</strong> (Sisa: Rp 150.000)</label>
+                    <span style="color: #059669; font-weight: 700;">Bayar: Rp 150.000</span>
+                  </div>
+                  <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 0;">
+                    <label><input type="checkbox" checked> <strong>SPP Agustus 2026</strong> (Sisa: Rp 150.000)</label>
+                    <span style="color: #059669; font-weight: 700;">Bayar: Rp 150.000</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stut-grid-2" style="align-items: end;">
+                <div>
+                  <label style="font-size: 11px; font-weight: 800; color: #64748b; display: block; margin-bottom: 4px;">JUMLAH NOMINAL (RP) *</label>
+                  <div style="border: 1px solid #cbd5e1; padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 800;">Rp 300.000</div>
+                </div>
+                <div style="background: #10b981; color: #fff; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 700; text-align: center;">
+                  <span class="smock-num">5</span> <i class="bi bi-save-fill"></i> Simpan Transaksi
+                </div>
+              </div>
+            </div>
+            <div class="sui-mockup-legend">
+              <div><strong>Penjelasan 7 Pilihan pada Kotak <span class="smock-num">3</span> Jenis Transaksi:</strong>
+                <ol style="margin: 6px 0 0 18px; font-size: 12px; line-height: 1.6;">
+                  <li><strong>Pembayaran Tagihan Santri:</strong> Untuk bayar SPP/Kegiatan di SIKMA. Anda bisa mencentang beberapa bulan SPP sekaligus!</li>
+                  <li><strong>Pembayaran Tunggakan SPMB:</strong> Untuk melunasi sisa biaya masuk pendaftaran SPMB setelah SPMB tutup buku.</li>
+                  <li><strong>Setor Tabungan Santri / Tarik Tabungan Santri:</strong> Memilih kelas lalu langsung mengisi nominal tabungan banyak santri sekaligus dalam 1 layar!</li>
+                  <li><strong>Infak Harian:</strong> Mencatat pemasukan kotak infak harian lembaga.</li>
+                  <li><strong>Pemasukan Lain (Umum):</strong> Mencatat dana masuk non-santri (misal bantuan Ziswaf, donasi).</li>
+                  <li><strong>Pengeluaran:</strong> Mencatat belanja operasional lembaga.</li>
+                  <li><strong>Setoran ke Madrasah:</strong> (Khusus PAUDQu/TPQ/MDT) Menyetorkan dana dari unit ke kas induk Madrasah.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. VISUAL TABUNGAN & INFAK HARIAN -->
+        <div class="sikma-tut-section" id="stut-tabungan">
+          <div class="stut-badge-header">BAB 7 • VISUAL TABUNGAN & INFAK HARIAN</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+            <h3 style="margin: 0;">Panduan Visual Laporan Tabungan Santri & Infak Harian</h3>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn-stour-jump" onclick="launchSikmaGuidedTour('tabungan')">
+                <i class="bi bi-bullseye"></i> Tunjukkan Halaman Tabungan
+              </button>
+              <button type="button" class="btn-stour-jump" onclick="launchSikmaGuidedTour('infak')" style="background: #eef2ff; color: #4338ca; border-color: #c7d2fe;">
+                <i class="bi bi-bullseye"></i> Tunjukkan Halaman Infak
+              </button>
+            </div>
+          </div>
+          <p class="stut-lead">
+            Uang <strong>Tabungan Santri</strong> dan <strong>Infak Harian</strong> dicatat terpisah dari kas operasional utama di menu <strong>Laporan Tabungan</strong> dan <strong>Laporan Infak Harian</strong> agar saldo titipan tabungan santri tidak tercampur dengan uang SPP.
+          </p>
+
+          <!-- VISUAL MOCKUP LAPORAN TABUNGAN -->
+          <div class="sui-mockup-frame">
+            <div class="sui-mockup-titlebar">
+              <i class="bi bi-piggy-bank-fill" style="color: #4f46e5;"></i>
+              <span class="sui-mockup-url">Visual Halaman "Laporan Tabungan" (Buku Tabungan & Mutasi Massal)</span>
+            </div>
+            <div style="padding: 18px; background: #fff;">
+              <!-- Filter Bar Tabungan -->
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; margin-bottom: 12px; font-size: 11.5px;">
+                <span style="background:#fff; border:1px solid #cbd5e1; padding:5px 10px; border-radius:8px;">Cari santri...</span>
+                <span style="background:#fff; border:1px solid #cbd5e1; padding:5px 10px; border-radius:8px; font-weight:700;">Tahun & Bulan &#9662;</span>
+                <span style="background:#fff; border:1px solid #cbd5e1; padding:5px 10px; border-radius:8px; font-weight:700;"><span class="smock-num">1</span> Lembaga &rarr; Kelas &rarr; Nama Santri &#9662;</span>
+                <span style="background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe; padding:5px 10px; border-radius:8px; font-weight:700; margin-left:auto;">
+                  <span class="smock-num">2</span> <i class="bi bi-printer-fill"></i> Preview Laporan
+                </span>
+              </div>
+
+              <!-- Baris Mutasi Massal -->
+              <div style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; font-size: 12px;">
+                <div style="padding: 10px 14px; background: #fff; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0;">
+                  <div>
+                    <span class="smock-num">3</span> <strong>1 <i class="bi bi-chevron-down" style="color:#4f46e5;"></i></strong> &bull; <span style="color:#4f46e5; font-weight:700;">Mutasi Massal</span> &bull; <span style="background:#e0e7ff; color:#4338ca; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700;">PAUDQu A</span> Setor Tabungan Massal (15 Santri)
+                  </div>
+                  <div style="color: #059669; font-weight: 800;">+ Rp 450.000</div>
+                </div>
+                <div style="padding: 10px 14px; background: #f8fafc; font-size: 11.5px; color: #64748b;">
+                  👉 Saat baris <strong>Mutasi Massal</strong> diklik, akan terbuka daftar 15 santri di bawahnya lengkap dengan tombol cetak kwitansi <span style="background:#e0e7ff; color:#4338ca; padding:2px 6px; border-radius:4px;"><i class="bi bi-printer-fill"></i></span> per santri!
+                </div>
+              </div>
+            </div>
+            <div class="sui-mockup-legend">
+              <div><span class="smock-num">1</span> <strong>Filter Per Anak (Buku Tabungan Individu):</strong> Jika Anda memilih Lembaga &rarr; Kelas &rarr; lalu memilih 1 Nama Santri dan klik Filter, maka tabel ini otomatis menjadi <strong>Buku Tabungan Pribadi</strong> milik santri tersebut!</div>
+              <div><span class="smock-num">2</span> <strong>Preview Laporan:</strong> Mencetak laporan rekapitulasi tabungan ukuran F4 ber-kop resmi.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. VISUAL LAPORAN F4 & KWITANSI -->
+        <div class="sikma-tut-section" id="stut-laporan">
+          <div class="stut-badge-header">BAB 8 • VISUAL LAPORAN & CETAK KWITANSI</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+            <h3 style="margin: 0;">Cara Mencetak Kwitansi & Laporan Keuangan Kertas F4</h3>
+            <button type="button" class="btn-stour-jump" onclick="launchSikmaGuidedTour('laporan')">
+              <i class="bi bi-magic"></i> Buka Halaman Laporan Semua & Tunjukkan
+            </button>
+          </div>
+          <p class="stut-lead">
+            Di halaman <strong>Laporan Semua</strong>, Anda dapat memfilter mutasi kas per bulan dan per lembaga, melihat aksi cepat saat mouse diarahkan ke baris tabel, serta mencetak laporan resmi ukuran kertas F4.
+          </p>
+
+          <!-- VISUAL MOCKUP HOVER AKSI & CETAK -->
+          <div class="sui-mockup-frame">
+            <div class="sui-mockup-titlebar">
+              <i class="bi bi-printer-fill" style="color: #4f46e5;"></i>
+              <span class="sui-mockup-url">Visual Tombol Aksi Kwitansi & Preview Laporan Cetak F4</span>
+            </div>
+            <div style="padding: 18px; background: #fff;">
+              <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; background: #f8fafc; margin-bottom: 12px;">
+                <div style="font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 8px;">
+                  <span class="smock-num">1</span> Tiga Tombol Ikon Aksi pada Setiap Baris Transaksi:
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                  <div style="display: flex; align-items: center; gap: 6px; background: #fff; padding: 6px 12px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 12px;">
+                    <span style="background: #eef2ff; color: #4f46e5; padding: 4px 8px; border-radius: 6px;"><i class="bi bi-printer-fill"></i></span>
+                    <strong>Preview Kwitansi:</strong> Membuka kwitansi di bawah baris untuk dicetak / diedit posisinya.
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 6px; background: #fff; padding: 6px 12px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 12px;">
+                    <span style="background: #eef2ff; color: #6366f1; padding: 4px 8px; border-radius: 6px;"><i class="bi bi-pencil-fill"></i></span>
+                    <strong>Edit Transaksi:</strong> Mengubah nominal/tanggal/keterangan transaksi.
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 6px; background: #fff; padding: 6px 12px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 12px;">
+                    <span style="background: #fff1f2; color: #f43f5e; padding: 4px 8px; border-radius: 6px;"><i class="bi bi-trash3-fill"></i></span>
+                    <strong>Hapus Transaksi:</strong> Menghapus transaksi & mengembalikan tagihan santri.
+                  </div>
+                </div>
+              </div>
+              <div style="font-size: 12.5px; color: #475569;">
+                💡 <strong>Tips Kustomisasi Kwitansi & Laporan F4:</strong> Sama seperti di SPMB, saat Anda membuka Preview Kwitansi atau Preview Laporan F4, terdapat tombol <strong>Edit Data / Tata Letak</strong> untuk menggeser posisi teks dan mengatur ukuran Tanda Tangan Digital Bendahara agar pas dengan kop surat masing-masing lembaga (Madrasah, PAUDQu, TPQ, atau MDT).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9. VISUAL SUPER ADMIN & NAIK KELAS -->
+        <div class="sikma-tut-section" id="stut-superadmin">
+          <div class="stut-badge-header" style="background: #f5f3ff; color: #7c3aed;">BAB 9 • VISUAL SUPER ADMIN & KENAIKAN KELAS</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+            <h3 style="margin: 0;">Panduan Visual Kelola Pengguna (Upload TTD) & Kenaikan Kelas Massal</h3>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn-stour-jump" onclick="launchSikmaGuidedTour('superadmin-users')">
+                <i class="bi bi-bullseye"></i> Tunjukkan Kelola Pengguna
+              </button>
+              <button type="button" class="btn-stour-jump" onclick="launchSikmaGuidedTour('superadmin-rollover')" style="background: #eef2ff; color: #4338ca; border-color: #c7d2fe;">
+                <i class="bi bi-bullseye"></i> Tunjukkan Halaman Kenaikan Kelas
+              </button>
+            </div>
+          </div>
+          <p class="stut-lead">
+            Untuk masuk ke menu Super Admin, klik <strong>Nama Profil Anda di pojok kanan atas</strong> lalu klik <strong><i class="bi bi-person-badge"></i> Kelola Pengguna</strong>.
+          </p>
+
+          <!-- VISUAL MOCKUP KENAIKAN KELAS -->
+          <div class="sui-mockup-frame">
+            <div class="sui-mockup-titlebar">
+              <i class="bi bi-arrow-up-circle-fill" style="color: #4f46e5;"></i>
+              <span class="sui-mockup-url">Visual 1: Menu "Kenaikan Kelas" (Roll-over Santri di Tahun Ajaran Baru)</span>
+            </div>
+            <div style="padding: 18px; background: #fff;">
+              <div style="margin-bottom: 12px;">
+                <div style="font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 4px;"><span class="smock-num">1</span> Pilih Lembaga / Unit Pendidikan:</div>
+                <div style="border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; background: #f8fafc;">MDT &#9662;</div>
+              </div>
+              <table style="width: 100%; border-collapse: collapse; font-size: 12px; border: 1px solid #e2e8f0; margin-bottom: 12px;">
+                <tr style="background: #f1f5f9; color: #334155;">
+                  <th style="padding: 8px 12px; text-align: left;">Kelas Asal (Saat Ini)</th>
+                  <th style="padding: 8px; text-align: center;">&rarr;</th>
+                  <th style="padding: 8px 12px; text-align: left;"><span class="smock-num">2</span> Naik ke Kelas</th>
+                </tr>
+                <tr style="border-top: 1px solid #e2e8f0;">
+                  <td style="padding: 8px 12px; font-weight: 700;">MDT 1</td>
+                  <td style="padding: 8px; text-align: center;">&rarr;</td>
+                  <td style="padding: 8px 12px;"><span style="border:1px solid #cbd5e1; padding:4px 10px; border-radius:6px; display:inline-block; width:180px;">MDT 2 &#9662;</span></td>
+                </tr>
+                <tr style="border-top: 1px solid #e2e8f0;">
+                  <td style="padding: 8px 12px; font-weight: 700;">MDT 4 (Kelas Akhir)</td>
+                  <td style="padding: 8px; text-align: center;">&rarr;</td>
+                  <td style="padding: 8px 12px;"><span style="border:1px solid #4f46e5; color:#4f46e5; font-weight:700; padding:4px 10px; border-radius:6px; display:inline-block; width:180px;">🎓 LULUS / ALUMNI &#9662;</span></td>
+                </tr>
+              </table>
+              <div style="text-align: right;">
+                <span style="background: #4f46e5; color: #fff; padding: 8px 16px; border-radius: 10px; font-size: 12px; font-weight: 700;">
+                  <span class="smock-num">3</span> <i class="bi bi-rocket-takeoff-fill"></i> Eksekusi Kenaikan Kelas
+                </span>
+              </div>
+            </div>
+            <div class="sui-mockup-legend">
+              <div><span class="smock-num">2</span> <strong>Aturan Pemetaan Kenaikan Kelas:</strong> Pilih kelas tujuan masing-masing kelas. Untuk kelas paling akhir yang sudah tamat, pilih <strong>🎓 LULUS / ALUMNI</strong> agar mereka dipindahkan ke grup Alumni dan tidak lagi ditagih SPP tahun ajaran baru.</div>
+              <div>💡 <strong>Upload Tanda Tangan (TTD) Bendahara Baru:</strong> Saat terjadi pergantian admin/bendahara, buka menu <strong>Manajemen Pengguna</strong> &rarr; klik <strong>Tambah Akun</strong> atau <strong>Edit</strong> &rarr; unggah file gambar tanda tangan (PNG/WebP transparan) agar nama dan TTD bendahara baru otomatis muncul di Kwitansi & Laporan!</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10. TANYA JAWAB (FAQ) -->
+        <div class="sikma-tut-section" id="stut-faq">
+          <div class="stut-badge-header">BAB 10 • TANYA JAWAB & SOLUSI CEPAT (FAQ)</div>
+          <h3>Solusi Masalah yang Sering Terjadi di SIKMA</h3>
+          <p class="stut-lead">
+            Temukan jawaban cepat untuk kendala operasional sehari-hari:
+          </p>
+
+          <div class="stut-faq-list">
+            <div class="stut-faq-item">
+              <h5><i class="bi bi-question-circle-fill"></i> 1. Mengapa pilihan "Jenis Transaksi" tidak muncul saat saya membuka menu Input Umum?</h5>
+              <p><strong>Solusi:</strong> Anda wajib memilih <strong>Satuan Pendidikan</strong> (Madrasah / PAUDQu / TPQ / MDT) di sebelah kanan atas formulir terlebih dahulu. Begitu Satuan Pendidikan dipilih, kotak <em>Jenis Transaksi</em> akan otomatis terbuka menyesuaikan lembaga tersebut.</p>
+            </div>
+
+            <div class="stut-faq-item">
+              <h5><i class="bi bi-question-circle-fill"></i> 2. Bagaimana jika ada 1 santri khusus yang membutuhkan tagihan tambahan (misal: beli seragam cadangan atau denda)?</h5>
+              <p><strong>Solusi:</strong> Buka menu <strong>Input Umum</strong> &rarr; pilih Satuan Pendidikan &rarr; pilih <em>Pembayaran Tagihan Santri</em> &rarr; pilih Kelas dan Nama Santri tersebut. Di atas kotak daftar tagihan santri itu, klik tombol <strong>+ Tambah Tagihan Manual</strong>, lalu pilih cakupan <strong>"Khusus Santri Ini"</strong>.</p>
+            </div>
+
+            <div class="stut-faq-item">
+              <h5><i class="bi bi-question-circle-fill"></i> 3. Bagaimana cara melunasi sisa cicilan pendaftaran santri baru setelah web SPMB ditutup (Tutup Buku)?</h5>
+              <p><strong>Solusi:</strong> Buka menu <strong>Input Umum</strong> di SIKMA &rarr; pilih Satuan Pendidikan santri tersebut &rarr; pada <em>Jenis Transaksi</em> pilih <strong>Pembayaran Tunggakan SPMB</strong> &rarr; pilih nama santri dan masukkan nominal pelunasannya. Pembayaran tersebut juga akan otomatis terkirim ke tab <em>"Laporan via SIKMA"</em> di web SPMB!</p>
+            </div>
+
+            <div class="stut-faq-item">
+              <h5><i class="bi bi-question-circle-fill"></i> 4. Bagaimana cara berpindah dari SIKMA ke Web SPMB tanpa harus login ulang?</h5>
+              <p><strong>Solusi:</strong> Lihat menu kiri (Sidebar) bagian bawah pada grup <strong>Integrasi</strong>, lalu klik tombol biru <strong><i class="bi bi-box-arrow-up-right"></i> Buka Web SPMB</strong>. Anda akan otomatis masuk ke dashboard admin SPMB.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pesan Jika Pencarian Tidak Ditemukan -->
+        <div id="sikmaTutorialNoResult" style="display: none; text-align: center; padding: 50px 20px; color: #64748b;">
+          <i class="bi bi-search" style="font-size: 42px; color: #cbd5e1; margin-bottom: 12px; display: block;"></i>
+          <h4 style="color: #1e293b; margin-bottom: 6px; font-size: 17px; font-weight: 700;">Topik panduan tidak ditemukan</h4>
+          <p style="font-size: 13.5px;">Coba gunakan kata kunci lain seperti: <em>tagihan, tunggakan, tabungan, infak, spmb, tutup buku, naik kelas, ttd</em>.</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer Modal -->
+    <div class="sikma-tut-footer">
+      <div class="sikma-tut-footer-info">
+        <i class="bi bi-stars" style="color: #f59e0b; font-size: 16px;"></i>
+        <span>Tips: Klik tombol kuning <strong>"Tur Halaman"</strong> di bar atas kapan saja saat Anda bingung di suatu halaman!</span>
+      </div>
+      <div class="sikma-tut-footer-btns">
+        <button type="button" class="stut-btn-sec" id="btnPrevSikmaTut" onclick="navigateSikmaTutorialStep(-1)">
+          <i class="bi bi-arrow-left"></i> Bab Sebelumnya
+        </button>
+        <button type="button" class="stut-btn-pri" id="btnNextSikmaTut" onclick="navigateSikmaTutorialStep(1)">
+          Bab Selanjutnya <i class="bi bi-arrow-right"></i>
+        </button>
+        <button type="button" class="stut-btn-close" onclick="closeSikmaTutorialModal()">
+          Tutup Panduan
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAY TUR INTERAKTIF PENUNJUK ELEMEN ASLI DI LAYAR SIKMA -->
+<div id="sikmaTourBackdrop" class="stour-backdrop" style="display: none;"></div>
+<div id="sikmaTourSpotlight" class="stour-spotlight" style="display: none;"></div>
+<div id="sikmaTourTooltip" class="stour-tooltip" style="display: none;">
+  <div class="stour-tooltip-header">
+    <span class="stour-step-badge" id="stourStepBadge">Penunjuk Visual 1 dari 4</span>
+    <button type="button" class="stour-close-btn" onclick="endSikmaGuidedTour()" title="Tutup Tur">&times;</button>
+  </div>
+  <h4 id="stourTitle">Judul Penunjuk</h4>
+  <p id="stourDesc">Penjelasan detail elemen ini.</p>
+  <div class="stour-tooltip-footer">
+    <button type="button" class="stour-btn-secondary" onclick="openSikmaTutorialModal(); endSikmaGuidedTour();">
+      <i class="bi bi-book-half"></i> Buku Panduan
+    </button>
+    <div style="display: flex; gap: 6px;">
+      <button type="button" class="stour-btn-nav" id="stourBtnPrev" onclick="stepSikmaGuidedTour(-1)">Sebelumnya</button>
+      <button type="button" class="stour-btn-primary" id="stourBtnNext" onclick="stepSikmaGuidedTour(1)">Lanjut &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.sikma-tut-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(5px);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.sikma-tut-container {
+  background: #ffffff;
+  width: 100%;
+  max-width: 1200px;
+  height: 89vh;
+  max-height: 860px;
+  border-radius: 18px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: sikmaTutPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes sikmaTutPop {
+  from { opacity: 0; transform: scale(0.96) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.sikma-tut-header {
+  background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%);
+  color: #ffffff;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.sikma-tut-header-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sikma-tut-header-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.sikma-tut-header-title h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: #ffffff;
+}
+.sikma-tut-header-title p {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.sikma-tut-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.btn-sikma-start-tour {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fef08a;
+  color: #854d0e;
+  border: 1px solid #fde047;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.btn-sikma-start-tour:hover {
+  background: #fde047;
+  transform: translateY(-1px);
+}
+.sikma-tut-search-box {
+  position: relative;
+  width: 260px;
+}
+.sikma-tut-search-box i {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  font-size: 13px;
+}
+.sikma-tut-search-box input {
+  width: 100%;
+  padding: 8px 12px 8px 34px;
+  border-radius: 10px;
+  border: none;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 12.5px;
+  outline: none;
+}
+.sikma-tut-close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+.sikma-tut-close-btn:hover {
+  background: #ef4444;
+}
+
+.sikma-tut-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: #f8fafc;
+}
+.sikma-tut-sidebar {
+  width: 265px;
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  padding: 14px 10px;
+  overflow-y: auto;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sikma-tut-nav-group {
+  font-size: 10px;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.8px;
+  padding: 10px 12px 4px;
+  text-transform: uppercase;
+}
+.sikma-tut-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.sikma-tut-nav-btn i {
+  font-size: 15px;
+  color: #64748b;
+}
+.sikma-tut-nav-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+.sikma-tut-nav-btn.active {
+  background: #eef2ff;
+  color: #4f46e5;
+  font-weight: 700;
+}
+.sikma-tut-nav-btn.active i {
+  color: #4f46e5;
+}
+
+.sikma-tut-content {
+  flex: 1;
+  padding: 24px 30px;
+  overflow-y: auto;
+  color: #334155;
+  line-height: 1.6;
+}
+.sikma-tut-section {
+  display: none;
+}
+.sikma-tut-section.active {
+  display: block;
+}
+.stut-badge-header {
+  display: inline-block;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.6px;
+  margin-bottom: 8px;
+}
+.sikma-tut-section h3 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 10px 0;
+}
+.stut-lead {
+  font-size: 13.5px;
+  color: #475569;
+  margin-bottom: 18px;
+}
+
+.btn-stour-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1.5px solid #6ee7b7;
+  padding: 6px 13px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-stour-jump:hover {
+  background: #059669;
+  color: #ffffff;
+  border-color: #059669;
+}
+.smock-tour-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #6ee7b7;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* MOCKUP FRAME */
+.sui-mockup-frame {
+  border: 2px solid #cbd5e1;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+.sui-mockup-titlebar {
+  background: #f1f5f9;
+  padding: 9px 15px;
+  border-bottom: 1px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+.sdot-red, .sdot-yellow, .sdot-green {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.sdot-red { background: #ef4444; }
+.sdot-yellow { background: #f59e0b; }
+.sdot-green { background: #10b981; }
+.smock-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+  margin-right: 3px;
+  flex-shrink: 0;
+}
+.sui-mockup-legend {
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  padding: 13px 16px;
+  font-size: 12.5px;
+  color: #334155;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.svisual-flow {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.svflow-box {
+  flex: 1;
+  min-width: 150px;
+  border-radius: 12px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  border: 1.5px solid;
+}
+.svflow-step {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.75);
+}
+.svflow-box i { font-size: 22px; }
+.svflow-box strong { font-size: 12.5px; }
+.svflow-box span { font-size: 11px; line-height: 1.35; }
+.svflow-indigo { background: #eef2ff; border-color: #a5b4fc; color: #312e81; }
+.svflow-purple { background: #f5f3ff; border-color: #c4b5fd; color: #4c1d95; }
+.svflow-emerald { background: #ecfdf5; border-color: #6ee7b7; color: #064e3b; }
+.svflow-amber { background: #fffbeb; border-color: #fcd34d; color: #78350f; }
+.svflow-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-size: 18px;
+}
+
+.stut-callout {
+  display: flex;
+  gap: 14px;
+  padding: 15px 18px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  border-left: 5px solid;
+}
+.stut-callout-icon { font-size: 20px; flex-shrink: 0; }
+.stut-callout h4 { margin: 0 0 5px 0; font-size: 14.5px; font-weight: 700; }
+.stut-callout p { margin: 0; font-size: 12.5px; }
+.stut-callout-danger { background: #fef2f2; border-left-color: #ef4444; color: #7f1d1d; }
+.stut-callout-danger .stut-callout-icon { color: #dc2626; }
+.stut-callout-warning { background: #fffbeb; border-left-color: #f59e0b; color: #78350f; }
+.stut-callout-warning .stut-callout-icon { color: #d97706; }
+.stut-callout-info { background: #eff6ff; border-left-color: #3b82f6; color: #1e3a8a; }
+.stut-callout-info .stut-callout-icon { color: #2563eb; }
+
+.stut-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+.stut-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.stut-card, .stut-step-box, .stut-faq-item {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 15px 18px;
+}
+.stut-card h5, .stut-faq-item h5 {
+  margin: 0 0 6px 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stut-faq-item h5 i { color: #4f46e5; }
+.stut-card p, .stut-faq-item p { margin: 0; font-size: 12.5px; color: #475569; }
+.stut-faq-list { display: flex; flex-direction: column; gap: 10px; }
+
+.sikma-tut-footer {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sikma-tut-footer-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #64748b;
+}
+.sikma-tut-footer-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stut-btn-sec, .stut-btn-pri, .stut-btn-close {
+  padding: 7px 14px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+}
+.stut-btn-sec { background: #f1f5f9; color: #334155; }
+.stut-btn-pri { background: #4f46e5; color: #ffffff; }
+.stut-btn-close { background: #e2e8f0; color: #0f172a; }
+
+/* SPOTLIGHT TOUR SIKMA */
+.stour-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  pointer-events: none;
+}
+.stour-spotlight {
+  position: fixed;
+  z-index: 100001;
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.72), 0 0 0 4px #f59e0b, 0 0 20px rgba(245, 158, 11, 0.85);
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.stour-tooltip {
+  position: fixed;
+  z-index: 100002;
+  background: #ffffff;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 20px 35px -5px rgba(0,0,0,0.35);
+  border: 2px solid #f59e0b;
+  transition: all 0.25s ease;
+}
+.stour-tooltip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.stour-step-badge {
+  background: #fef3c7;
+  color: #b45309;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.stour-close-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  color: #94a3b8;
+  cursor: pointer;
+  line-height: 1;
+}
+.stour-tooltip h4 {
+  margin: 0 0 6px 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.stour-tooltip p {
+  margin: 0 0 14px 0;
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.55;
+}
+.stour-tooltip-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 10px;
+}
+.stour-btn-secondary {
+  background: #f1f5f9;
+  color: #475569;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.stour-btn-nav {
+  background: #e2e8f0;
+  color: #1e293b;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.stour-btn-primary {
+  background: #4f46e5;
+  color: #ffffff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .sikma-tut-body { flex-direction: column; }
+  .sikma-tut-sidebar {
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .sikma-tut-nav-group { display: none; }
+  .sikma-tut-nav-btn { width: auto; white-space: nowrap; }
+}
+</style>
+
+<script>
+const sikmaTutorialOrder = [
+  'stut-intro',
+  'stut-warning',
+  'stut-dashboard',
+  'stut-import',
+  'stut-tagihan',
+  'stut-transaksi',
+  'stut-tabungan',
+  'stut-laporan',
+  'stut-superadmin',
+  'stut-faq'
+];
+let currentSikmaTutId = 'stut-intro';
+
+const SIKMA_GUIDED_TOURS = {
+  'dashboard': {
+    url: '/admin',
+    steps: [
+      {
+        selector: 'main .grid.grid-cols-1.md\\:grid-cols-3, main h1',
+        title: '1. Tiga Kartu Ringkasan Kas Global',
+        desc: 'Menampilkan gabungan seluruh Total Pemasukan (Hijau), Total Pengeluaran (Merah), dan Saldo Kas Bersih (Biru/Ungu) dari seluruh lembaga.'
+      },
+      {
+        selector: 'main table',
+        title: '2. Tabel Rekapitulasi Kas Per Lembaga',
+        desc: 'Menampilkan rincian pemasukan, pengeluaran, dan saldo masing-masing lembaga (Madrasah, PAUDQu, TPQ, MDT). Klik tombol "Detail" di sebelah kanan untuk membuka laporan khusus lembaga tersebut.'
+      },
+      {
+        selector: '#mainSidebar',
+        title: '3. Menu Kiri (Sidebar Navigasi)',
+        desc: 'Gunakan menu di sebelah kiri ini untuk berpindah ke halaman Input Umum, Laporan Semua, Tabungan, Infak, Data Santri, Tagihan, Tunggakan, atau Tarik Data SPMB.'
+      }
+    ]
+  },
+  'transaksi': {
+    url: '/admin/transaksi/baru',
+    steps: [
+      {
+        selector: '#tanggal',
+        title: '1. Pilih Tanggal Transaksi',
+        desc: 'Pastikan tanggal transaksi sesuai dengan hari uang diterima atau dikeluarkan.'
+      },
+      {
+        selector: '#lembagaId_global',
+        title: '2. Pilih Satuan Pendidikan (Wajib Pilih Dulu!)',
+        desc: 'Pilih lembaga tujuan (Madrasah, PAUDQu, TPQ, atau MDT). Setelah dipilih, kotak Jenis Transaksi di bawahnya akan otomatis terbuka.'
+      },
+      {
+        selector: '#transactionForm',
+        title: '3. Formulir Dinamis Sesuai Jenis Transaksi',
+        desc: 'Pilih Jenis Transaksi (Pembayaran Tagihan Santri, Tunggakan SPMB, Tabungan, Infak Harian, Pemasukan Lain, Pengeluaran, atau Setor ke Madrasah), isi nominalnya, lalu klik Simpan Transaksi.'
+      },
+      {
+        selector: 'main table',
+        title: '4. Tabel 10 Transaksi Terbaru & Cetak Kwitansi',
+        desc: 'Setiap transaksi yang baru disimpan langsung muncul di tabel bawah ini. Klik ikon Printer untuk melihat & mencetak Kwitansi, ikon Pensil untuk Edit, atau ikon Sampah untuk Hapus.'
+      }
+    ]
+  },
+  'laporan': {
+    url: '/admin/laporan',
+    steps: [
+      {
+        selector: 'main form',
+        title: '1. Baris Filter Tahun, Bulan & Lembaga',
+        desc: 'Pilih Tahun, Bulan, atau Lembaga tertentu lalu klik tombol Filter. Sistem otomatis menghitung "Saldo Kas Sebelumnya" pada baris pertama tabel.'
+      },
+      {
+        selector: 'button[onclick*="checkPreviewLaporan"]',
+        title: '2. Tombol Preview Laporan (Cetak F4 Resmi)',
+        desc: 'Klik tombol ini untuk membuka pratinjau cetak Laporan Keuangan Bulanan ukuran kertas F4 lengkap dengan Kop Lembaga dan Tanda Tangan Bendahara.'
+      },
+      {
+        selector: 'main table',
+        title: '3. Tabel Buku Kas & Aksi Cepat',
+        desc: 'Arahkan kursor mouse ke baris transaksi mana saja untuk memunculkan tombol cepat Preview Kwitansi, Edit Transaksi, atau Hapus Transaksi.'
+      }
+    ]
+  },
+  'tabungan': {
+    url: '/admin/tabungan',
+    steps: [
+      {
+        selector: '#filterForm',
+        title: '1. Filter Buku Tabungan (Bisa Per Kelas & Per Santri)',
+        desc: 'Pilih Lembaga -> Kelas -> lalu pilih Nama Santri tertentu untuk melihat rincian Buku Tabungan pribadi milik 1 santri tersebut.'
+      },
+      {
+        selector: 'button[onclick*="checkPreviewLaporan"]',
+        title: '2. Tombol Preview Laporan Tabungan',
+        desc: 'Klik tombol ini untuk mencetak laporan rekapitulasi tabungan santri ukuran kertas F4.'
+      },
+      {
+        selector: 'main table',
+        title: '3. Tabel Buku Tabungan & Mutasi Massal',
+        desc: 'Jika Anda menginput tabungan satu kelas sekaligus, barisnya akan tertulis "Mutasi Massal". Klik baris tersebut untuk membuka daftar rincian dan mencetak kwitansi tabungan per anak.'
+      }
+    ]
+  },
+  'infak': {
+    url: '/admin/infak',
+    steps: [
+      {
+        selector: 'main form',
+        title: '1. Filter Periode & Lembaga Infak Harian',
+        desc: 'Saring catatan pengumpulan infak harian berdasarkan Tahun, Bulan, dan Lembaga.'
+      },
+      {
+        selector: 'button[onclick*="checkPreviewLaporan"]',
+        title: '2. Cetak Laporan Infak Harian F4',
+        desc: 'Klik Preview Laporan untuk mencetak rekapitulasi infak harian resmi.'
+      },
+      {
+        selector: 'main table',
+        title: '3. Tabel Histori Pengumpulan Infak',
+        desc: 'Menampilkan tanggal, nomor kwitansi, lembaga, nominal pemasukan infak, dan total akumulasinya.'
+      }
+    ]
+  },
+  'santri': {
+    url: '/admin/lembaga/madrasah/santri',
+    steps: [
+      {
+        selector: 'a[href="/admin/import"]',
+        title: '1. Tombol Pintasan Tarik Data (SPMB)',
+        desc: 'Klik tombol ini jika Anda ingin menarik data santri baru dari web SPMB, mengunggah Excel, atau menambah santri baru secara manual.'
+      },
+      {
+        selector: 'main form input[name="search"]',
+        title: '2. Kotak Pencarian Nama Santri',
+        desc: 'Ketik nama santri di sini lalu tekan Enter untuk mencari santri dengan cepat.'
+      },
+      {
+        selector: 'main table',
+        title: '3. Tabel Daftar Santri & Filter Kolom',
+        desc: 'Klik judul kolom Kelas atau Lembaga untuk menyaring daftar santri. Gunakan ikon Pensil di kanan untuk mengubah nama/kelas santri.'
+      }
+    ]
+  },
+  'tagihan': {
+    url: '/admin/tagihan',
+    steps: [
+      {
+        selector: 'main form[action="/admin/tagihan"]',
+        title: '1. Form Buat Tagihan Baru (Kiri)',
+        desc: 'Pilih Lembaga (PAUDQu/TPQ/MDT), ketik Nama Tagihan (misal: SPP Juli) dan Nominalnya, lalu klik Simpan. Seluruh santri aktif di lembaga tersebut akan otomatis tertagih!'
+      },
+      {
+        selector: 'main table',
+        title: '2. Daftar Pengaturan Tagihan & Progress Lunas (Kanan)',
+        desc: 'Memantau semua aturan tagihan yang sudah dibuat beserta indikator berapa santri yang sudah melunasinya.'
+      }
+    ]
+  },
+  'tunggakan': {
+    url: '/admin/tunggakan',
+    steps: [
+      {
+        selector: 'main form',
+        title: '1. Kotak Pencarian Santri & Nama Tagihan',
+        desc: 'Ketik nama santri atau nama tagihan (misal: SPP) untuk menyaring daftar tunggakan.'
+      },
+      {
+        selector: 'main table',
+        title: '2. Tabel Daftar Tunggakan (SIKMA & SPMB)',
+        desc: 'Menampilkan seluruh santri yang belum lunas, baik tagihan bulanan SIKMA maupun sisa tunggakan dari SPMB. Klik tombol "Bayar" di kolom kanan untuk langsung mencatat pembayarannya.'
+      }
+    ]
+  },
+  'import': {
+    url: '/admin/import',
+    steps: [
+      {
+        selector: '#spmbForm',
+        title: '1. Kotak Integrasi API SPMB (Tarik Data Otomatis)',
+        desc: 'Klik tombol biru "Tarik Data Sekarang" untuk mengambil daftar santri terbaru dari web SPMB secara otomatis tanpa duplikat.'
+      },
+      {
+        selector: 'form[action="/api/import/excel"]',
+        title: '2. Kotak Unggah File Excel / CSV',
+        desc: 'Gunakan kotak tengah ini jika Anda ingin mengimpor daftar santri dari file Excel (.xlsx) sesuai contoh kolom yang tertera.'
+      },
+      {
+        selector: 'form[action="/api/import/manual"]',
+        title: '3. Kotak Input Santri Manual',
+        desc: 'Gunakan kotak kanan ini untuk menambahkan 1 santri baru secara langsung dengan memilih Lembaga dan mengetik nama Kelasnya.'
+      },
+      {
+        selector: 'form[action="/admin/import/tutup-buku-spmb"]',
+        title: '4. Kotak Merah: Eksekusi Tutup Buku Paripurna SPMB',
+        desc: 'PERHATIAN: Hanya klik tombol merah ini di akhir musim pendaftaran SPMB! Aksi ini akan menarik saldo kas panitia SPMB dan memindahkan seluruh sisa tunggakan SPMB menjadi tagihan SIKMA.'
+      }
+    ]
+  },
+  'superadmin-users': {
+    url: '/super-admin/users',
+    steps: [
+      {
+        selector: 'a[href="/super-admin/users/create"]',
+        title: '1. Tombol + Tambah Akun Pengguna',
+        desc: 'Klik tombol ini untuk membuat akun login baru bagi Admin/Bendahara baru sekaligus mengunggah gambar Tanda Tangan (TTD) digitalnya.'
+      },
+      {
+        selector: 'main table',
+        title: '2. Daftar Akun Pengguna & Indikator TTD',
+        desc: 'Menampilkan seluruh akun admin dan staf. Klik "Edit" untuk memperbarui password, nama lengkap, atau mengganti gambar TTD Bendahara.'
+      }
+    ]
+  },
+  'superadmin-rollover': {
+    url: '/super-admin/rollover',
+    steps: [
+      {
+        selector: '#lembagaSelect',
+        title: '1. Pilih Lembaga / Unit Pendidikan',
+        desc: 'Pilih unit pendidikan (PAUDQu, TPQ, atau MDT) yang ingin dinaikkan kelasnya.'
+      },
+      {
+        selector: 'main .bg-white.rounded-2xl',
+        title: '2. Tabel Pemetaan Kenaikan Kelas Massal',
+        desc: 'Setelah memilih lembaga, atur kelas tujuan masing-masing kelas asal (atau pilih LULUS / ALUMNI untuk kelas akhir), lalu klik Eksekusi Kenaikan Kelas.'
+      }
+    ]
+  }
+};
+
+let activeSikmaTourSteps = [];
+let activeSikmaTourIdx = 0;
+
+function detectCurrentSikmaPageTourKey() {
+  const path = window.location.pathname;
+  if (path.includes('/admin/transaksi')) return 'transaksi';
+  if (path.includes('/admin/laporan')) return 'laporan';
+  if (path.includes('/admin/tabungan')) return 'tabungan';
+  if (path.includes('/admin/infak')) return 'infak';
+  if (path.includes('/santri')) return 'santri';
+  if (path.includes('/admin/tagihan')) return 'tagihan';
+  if (path.includes('/admin/tunggakan')) return 'tunggakan';
+  if (path.includes('/admin/import')) return 'import';
+  if (path.includes('/super-admin/rollover')) return 'superadmin-rollover';
+  if (path.includes('/super-admin')) return 'superadmin-users';
+  return 'dashboard';
+}
+
+function startCurrentSikmaPageTour() {
+  const key = detectCurrentSikmaPageTourKey();
+  launchSikmaGuidedTour(key, true);
+}
+
+function launchSikmaGuidedTour(tourKey, skipRedirect) {
+  const tour = SIKMA_GUIDED_TOURS[tourKey];
+  if (!tour) return;
+
+  if (!skipRedirect && tour.url && window.location.pathname !== tour.url) {
+    sessionStorage.setItem('sikma_pending_guided_tour', tourKey);
+    window.location.href = tour.url;
+    return;
+  }
+
+  closeSikmaTutorialModal();
+
+  activeSikmaTourSteps = tour.steps.filter(s => document.querySelector(s.selector));
+  if (activeSikmaTourSteps.length === 0) {
+    alert('Elemen penunjuk tidak ditemukan pada halaman ini.');
+    return;
+  }
+
+  activeSikmaTourIdx = 0;
+  document.getElementById('sikmaTourBackdrop').style.display = 'block';
+  document.getElementById('sikmaTourSpotlight').style.display = 'block';
+  document.getElementById('sikmaTourTooltip').style.display = 'block';
+  renderSikmaGuidedTourStep();
+}
+
+function renderSikmaGuidedTourStep() {
+  if (activeSikmaTourIdx < 0 || activeSikmaTourIdx >= activeSikmaTourSteps.length) {
+    endSikmaGuidedTour();
+    return;
+  }
+
+  const step = activeSikmaTourSteps[activeSikmaTourIdx];
+  const el = document.querySelector(step.selector);
+  if (!el) {
+    endSikmaGuidedTour();
+    return;
+  }
+
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  setTimeout(() => {
+    const rect = el.getBoundingClientRect();
+    const pad = 8;
+    const spotlight = document.getElementById('sikmaTourSpotlight');
+    const tooltip = document.getElementById('sikmaTourTooltip');
+
+    spotlight.style.top = Math.max(4, rect.top - pad) + 'px';
+    spotlight.style.left = Math.max(4, rect.left - pad) + 'px';
+    spotlight.style.width = Math.min(window.innerWidth - 8, rect.width + pad * 2) + 'px';
+    spotlight.style.height = (rect.height + pad * 2) + 'px';
+
+    document.getElementById('stourStepBadge').innerText = `Penunjuk Visual ${activeSikmaTourIdx + 1} dari ${activeSikmaTourSteps.length}`;
+    document.getElementById('stourTitle').innerText = step.title;
+    document.getElementById('stourDesc').innerText = step.desc;
+
+    const btnPrev = document.getElementById('stourBtnPrev');
+    const btnNext = document.getElementById('stourBtnNext');
+    btnPrev.style.display = activeSikmaTourIdx === 0 ? 'none' : 'inline-block';
+    btnNext.innerHTML = activeSikmaTourIdx === activeSikmaTourSteps.length - 1 ? '<i class="bi bi-check2-circle"></i> Selesai' : 'Lanjut &rarr;';
+
+    const tooltipWidth = 360;
+    let topPos = rect.bottom + pad + 14;
+    if (topPos + 210 > window.innerHeight) {
+      topPos = Math.max(12, rect.top - 210);
+    }
+    let leftPos = rect.left;
+    if (leftPos + tooltipWidth > window.innerWidth - 16) {
+      leftPos = Math.max(12, window.innerWidth - tooltipWidth - 16);
+    }
+
+    tooltip.style.top = topPos + 'px';
+    tooltip.style.left = leftPos + 'px';
+  }, 280);
+}
+
+function stepSikmaGuidedTour(dir) {
+  activeSikmaTourIdx += dir;
+  if (activeSikmaTourIdx >= activeSikmaTourSteps.length) {
+    endSikmaGuidedTour();
+    return;
+  }
+  renderSikmaGuidedTourStep();
+}
+
+function endSikmaGuidedTour() {
+  document.getElementById('sikmaTourBackdrop').style.display = 'none';
+  document.getElementById('sikmaTourSpotlight').style.display = 'none';
+  document.getElementById('sikmaTourTooltip').style.display = 'none';
+  activeSikmaTourSteps = [];
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const pendingTour = sessionStorage.getItem('sikma_pending_guided_tour');
+  if (pendingTour) {
+    sessionStorage.removeItem('sikma_pending_guided_tour');
+    setTimeout(() => {
+      launchSikmaGuidedTour(pendingTour, true);
+    }, 450);
+  }
+  updateSikmaTutorialNavButtons();
+});
+
+window.addEventListener('resize', function() {
+  if (activeSikmaTourSteps.length > 0) {
+    renderSikmaGuidedTourStep();
+  }
+});
+
+function openSikmaTutorialModal(initialTabId) {
+  endSikmaGuidedTour();
+  const modal = document.getElementById('sikmaTutorialModal');
+  if (!modal) return;
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+
+  const searchInput = document.getElementById('sikmaTutorialSearchInput');
+  if (searchInput && searchInput.value) {
+    searchInput.value = '';
+    filterSikmaTutorialSearch('');
+  }
+
+  if (initialTabId) {
+    const targetBtn = document.querySelector(`.sikma-tut-nav-btn[data-target="${initialTabId}"]`);
+    if (targetBtn) switchSikmaTutorialTab(initialTabId, targetBtn);
+  } else {
+    updateSikmaTutorialNavButtons();
+  }
+}
+
+function closeSikmaTutorialModal() {
+  const modal = document.getElementById('sikmaTutorialModal');
+  if (!modal) return;
+  modal.style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+function switchSikmaTutorialTab(targetId, btnElement) {
+  const searchInput = document.getElementById('sikmaTutorialSearchInput');
+  if (searchInput && searchInput.value.trim() !== '') {
+    searchInput.value = '';
+    document.getElementById('sikmaTutorialNoResult').style.display = 'none';
+  }
+
+  currentSikmaTutId = targetId;
+  document.querySelectorAll('.sikma-tut-section').forEach(sec => {
+    sec.classList.remove('active');
+    sec.style.display = '';
+  });
+  document.querySelectorAll('.sikma-tut-nav-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+
+  const targetSec = document.getElementById(targetId);
+  if (targetSec) targetSec.classList.add('active');
+  if (btnElement) {
+    btnElement.classList.add('active');
+  } else {
+    const autoBtn = document.querySelector(`.sikma-tut-nav-btn[data-target="${targetId}"]`);
+    if (autoBtn) autoBtn.classList.add('active');
+  }
+
+  const contentArea = document.getElementById('sikmaTutorialContentArea');
+  if (contentArea) contentArea.scrollTop = 0;
+
+  updateSikmaTutorialNavButtons();
+}
+
+function navigateSikmaTutorialStep(direction) {
+  const idx = sikmaTutorialOrder.indexOf(currentSikmaTutId);
+  if (idx === -1) return;
+  const nextIdx = idx + direction;
+  if (nextIdx >= 0 && nextIdx < sikmaTutorialOrder.length) {
+    switchSikmaTutorialTab(sikmaTutorialOrder[nextIdx]);
+  }
+}
+
+function updateSikmaTutorialNavButtons() {
+  const idx = sikmaTutorialOrder.indexOf(currentSikmaTutId);
+  const btnPrev = document.getElementById('btnPrevSikmaTut');
+  const btnNext = document.getElementById('btnNextSikmaTut');
+  if (btnPrev) btnPrev.disabled = (idx <= 0);
+  if (btnNext) btnNext.disabled = (idx >= sikmaTutorialOrder.length - 1);
+}
+
+function filterSikmaTutorialSearch(query) {
+  const q = (query || '').trim().toLowerCase();
+  const sections = document.querySelectorAll('.sikma-tut-section');
+  const noResult = document.getElementById('sikmaTutorialNoResult');
+
+  if (!q) {
+    noResult.style.display = 'none';
+    sections.forEach(sec => {
+      sec.style.display = '';
+      sec.classList.toggle('active', sec.id === currentSikmaTutId);
+    });
+    return;
+  }
+
+  let matchCount = 0;
+  sections.forEach(sec => {
+    const text = sec.innerText.toLowerCase();
+    if (text.includes(q)) {
+      sec.style.display = 'block';
+      sec.classList.add('active');
+      matchCount++;
+    } else {
+      sec.style.display = 'none';
+      sec.classList.remove('active');
+    }
+  });
+
+  noResult.style.display = matchCount === 0 ? 'block' : 'none';
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    const modal = document.getElementById('sikmaTutorialModal');
+    if (modal && modal.style.display === 'flex') {
+      closeSikmaTutorialModal();
+    }
+    if (activeSikmaTourSteps.length > 0) {
+      endSikmaGuidedTour();
+    }
+  }
+});
+
+document.addEventListener('click', function(e) {
+  const modal = document.getElementById('sikmaTutorialModal');
+  if (modal && e.target === modal) {
+    closeSikmaTutorialModal();
+  }
+});
+</script>

@@ -7,17 +7,13 @@ const transactionController = require('../controllers/transactionController');
 const importController = require('../controllers/importController');
 const tagihanController = require('../controllers/tagihanController');
 const userController = require('../controllers/userController');
+const publicController = require('../controllers/publicController');
 
 // ==========================================
 // PUBLIC ROUTES
 // ==========================================
-router.get('/', (req, res) => res.render('public/index'));
-router.get('/cek-tagihan', (req, res) => {
-  res.render('public/cek-tagihan', {
-    lembagaId: req.query.lembagaId || '-',
-    namaSantri: req.query.namaSantri || '-'
-  });
-});
+router.get('/', publicController.getLandingPage);
+router.get('/cek-tagihan', publicController.getCekTagihan);
 router.get('/login', authController.getLogin);
 router.post('/login', authController.postLogin);
 router.get('/logout', authController.logout);
