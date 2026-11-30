@@ -437,11 +437,42 @@ module.exports = {
         return res.redirect(`${redirectBase}${separator}error=Jenis Transaksi tidak valid!`);
       }
 
-      await Transaksi.create(insertData);
+      const wantSyncSpmb = (req.body.sync_spmb === 'true' || req.body.sync_spmb === true)
+        && (jenisTransaksi === 'pemasukan_lain' || jenisTransaksi === 'pengeluaran');
 
-      await catatLog(req.session.userId, 'INPUT', 'Transaksi', `Input Transaksi (Jenis: ${insertData.jenis}) sebesar Rp ${nominal}`);
+      if (wantSyncSpmb) {
+        insertData.keterangan += `\nSinkron SPMB: Ya`;
+      }
 
-      res.redirect(`${redirectBase}${separator}success=Transaksi berhasil disimpan!`);
+      const createdTrx = await Transaksi.create(insertData);
+
+      if (wantSyncSpmb) {
+        try {
+          const lembagaTrx = await Lembaga.findByPk(insertData.lembagaId);
+          const spmbBaseUrl = (req.hostname === 'localhost' || req.hostname === '127.0.0.1')
+            ? 'http://localhost:5000'
+            : 'https://spmb.mjic.sch.id';
+          const isPemasukan = jenisTransaksi === 'pemasukan_lain';
+          await axios.post(`${spmbBaseUrl}/api/sync-transaksi-sikma`, {
+            no_transaksi: createdTrx.nomor_kwitansi,
+            jenis: isPemasukan ? 'Pemasukan' : 'Pengeluaran',
+            uraian: isPemasukan ? uraianPemasukan : uraianPengeluaran,
+            nominal: nominal,
+            tanggal: createdTrx.tanggal || tanggal,
+            metode: isPemasukan ? (metode_pemasukan || 'Cash') : (metode_pengeluaran || 'Cash'),
+            satuan_pendidikan: lembagaTrx ? lembagaTrx.nama : '',
+            pihak: isPemasukan ? (pemberi || diterimaDari || '') : (dibayarkanKepada || '')
+          }, { timeout: 5000 });
+        } catch (error) {
+          console.error('Gagal sinkron transaksi ke SPMB:', error.response?.data || error.message);
+          await createdTrx.destroy();
+          return res.redirect(`${redirectBase}${separator}error=Gagal mencatat transaksi di Tabel SIKMA web SPMB. Pastikan SPMB online, atau simpan tanpa sinkron SPMB.`);
+        }
+      }
+
+      await catatLog(req.session.userId, 'INPUT', 'Transaksi', `Input Transaksi (Jenis: ${insertData.jenis}) sebesar Rp ${nominal}${wantSyncSpmb ? ' + sinkron SPMB' : ''}`);
+
+      res.redirect(`${redirectBase}${separator}success=${wantSyncSpmb ? 'Transaksi berhasil disimpan dan dicatat di Tabel SIKMA web SPMB!' : 'Transaksi berhasil disimpan!'}`);
     } catch (error) {
       console.error(error);
       res.redirect(`${redirectBase}${separator}error=Gagal menyimpan transaksi: ` + encodeURIComponent(error.message));
@@ -822,7 +853,8 @@ module.exports = {
       if (!transaction) return res.status(404).send('Transaksi tidak ditemukan');
 
       const is_spmb = transaction.keterangan && transaction.keterangan.includes('Pembayaran Tunggakan SPMB');
-      if (is_spmb) {
+      const is_sync_spmb = transaction.keterangan && transaction.keterangan.includes('Sinkron SPMB: Ya');
+      if (is_spmb || is_sync_spmb) {
         try {
           const spmbBaseUrl = (req.hostname === 'localhost' || req.hostname === '127.0.0.1')
             ? 'http://localhost:5000'
@@ -892,6 +924,11 @@ module.exports = {
         updateData.keterangan = `Uraian: ${uraianPengeluaran}\nDibayarkan Kepada: ${dibayarkanKepada}\nMetode: ${metode_pengeluaran || 'Cash'}\nCatatan: ${catatan_pengeluaran || ''}`;
       }
 
+      // Pertahankan penanda sinkron SPMB agar edit/hapus berikutnya tetap tersinkron
+      if (is_sync_spmb && updateData.keterangan && !updateData.keterangan.includes('Sinkron SPMB: Ya')) {
+        updateData.keterangan += `\nSinkron SPMB: Ya`;
+      }
+
       await transaction.update(updateData);
       
       await catatLog(req.session.userId, 'EDIT', 'Transaksi', `Mengubah transaksi ID ${transaction.id} (Jenis: ${transaction.jenis})`);
@@ -913,7 +950,8 @@ module.exports = {
       if (!transaction) return res.status(404).send('Transaksi tidak ditemukan');
 
       const is_spmb = transaction.keterangan && transaction.keterangan.includes('Pembayaran Tunggakan SPMB');
-      if (is_spmb) {
+      const is_sync_spmb = transaction.keterangan && transaction.keterangan.includes('Sinkron SPMB: Ya');
+      if (is_spmb || is_sync_spmb) {
         try {
           const spmbBaseUrl = (req.hostname === 'localhost' || req.hostname === '127.0.0.1')
             ? 'http://localhost:5000'

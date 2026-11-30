@@ -892,3 +892,27 @@ window.handleSantriSpmbChange = function(idx) {
     </div>
   `;
 }
+
+// =====================================================================
+// Konfirmasi sinkron Pemasukan / Pengeluaran ke Tabel SIKMA di web SPMB
+// (Pembayaran Daftar Baru / Daftar Ulang SPMB tetap otomatis tersinkron)
+// =====================================================================
+(function setupSyncSpmbConfirm() {
+  const form = document.getElementById('transactionForm');
+  const syncInput = document.getElementById('sync_spmb');
+  if (!form || !syncInput) return;
+
+  form.addEventListener('submit', function (e) {
+    const jenis = document.getElementById('jenisTransaksi') ? document.getElementById('jenisTransaksi').value : '';
+    syncInput.value = 'false';
+
+    if (jenis === 'pemasukan_lain' || jenis === 'pengeluaran') {
+      const label = jenis === 'pemasukan_lain' ? 'Pemasukan' : 'Pengeluaran';
+      const ok = window.confirm(
+        `Apakah transaksi ${label} ini juga ingin dicatat di Tabel SIKMA pada Laporan web SPMB?\n\n` +
+        `OK = Ya, catat juga di SPMB\nBatal = Tidak, simpan di SIKMA saja`
+      );
+      syncInput.value = ok ? 'true' : 'false';
+    }
+  });
+})();

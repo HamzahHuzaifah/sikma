@@ -21,6 +21,8 @@
     </h2>
 
     <form action="/admin/transaksi" method="POST" id="transactionForm" class="space-y-6">
+      <!-- Opsi sinkron Pemasukan/Pengeluaran ke Tabel SIKMA di web SPMB (diisi via konfirmasi saat submit) -->
+      <input type="hidden" name="sync_spmb" id="sync_spmb" value="false">
       
       <!-- Top Row: Date & Lembaga -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
