@@ -248,15 +248,30 @@ module.exports = {
         insertData.keterangan = `Uraian: ${uraianPemasukan}\nDiterima Dari: ${diterimaDari}\nPemberi: ${pemberi}\nMetode: ${metode_pemasukan || 'Cash'}\nCatatan: ${catatan_pemasukan || ''}`;
 
       } else if (jenisTransaksi === 'pembayaran_daftar_baru_spmb' || jenisTransaksi === 'pembayaran_daftar_ulang_spmb') {
-        const { nama_spmb, satuan_pendidikan_spmb, is_daftar_ulang_spmb, metode_spmb, catatan_spmb } = req.body;
+        const rawNamaSpmb = Array.isArray(req.body.nama_spmb) ? req.body.nama_spmb.find(Boolean) : req.body.nama_spmb;
+        const rawSatuanSpmb = Array.isArray(req.body.satuan_pendidikan_spmb) ? req.body.satuan_pendidikan_spmb.find(Boolean) : req.body.satuan_pendidikan_spmb;
+        const rawIsDaftarUlang = Array.isArray(req.body.is_daftar_ulang_spmb) ? req.body.is_daftar_ulang_spmb.find(Boolean) : req.body.is_daftar_ulang_spmb;
+        const nama_spmb = (rawNamaSpmb || '').toString().trim();
+        const satuan_pendidikan_spmb = (rawSatuanSpmb || '').toString().trim();
+        const isDaftarUlang = rawIsDaftarUlang !== undefined && rawIsDaftarUlang !== ''
+          ? String(rawIsDaftarUlang) === 'true'
+          : (jenisTransaksi === 'pembayaran_daftar_ulang_spmb');
+        const { metode_spmb, catatan_spmb } = req.body;
         
         if (!nama_spmb || !satuan_pendidikan_spmb || !nominal) {
-          return res.redirect(`${redirectBase}${separator}error=Data pembayaran SPMB tidak lengkap!`);
+          console.warn('[SPMB Payment] Data tidak lengkap:', {
+            jenisTransaksi,
+            nama_spmb,
+            satuan_pendidikan_spmb,
+            nominal,
+            santriId_spmb: req.body.santriId_spmb
+          });
+          return res.redirect(`${redirectBase}${separator}error=Data pembayaran SPMB tidak lengkap! Pastikan Nama Santri SPMB dan Nominal sudah terisi.`);
         }
 
         insertData.jenis = 'Pemasukan';
         insertData.lembagaId = globalLembagaId;
-        insertData.keterangan = `Pembayaran Tunggakan SPMB: ${is_daftar_ulang_spmb === 'true' ? 'Daftar Ulang' : 'Daftar Baru'}\nNama Pendaftar: ${nama_spmb}\nSatuan Pendidikan: ${satuan_pendidikan_spmb}\nMetode: ${metode_spmb || 'Cash'}\nCatatan: ${catatan_spmb || ''}`;
+        insertData.keterangan = `Pembayaran Tunggakan SPMB: ${isDaftarUlang ? 'Daftar Ulang' : 'Daftar Baru'}\nNama Pendaftar: ${nama_spmb}\nSatuan Pendidikan: ${satuan_pendidikan_spmb}\nMetode: ${metode_spmb || 'Cash'}\nCatatan: ${catatan_spmb || ''}`;
 
         let createdTransaksi;
         // Panggil API SPMB untuk mencatat pembayaran di sana
@@ -264,7 +279,6 @@ module.exports = {
           // Buat Transaksi di SIKMA terlebih dahulu agar mendapatkan nomor_kwitansi
           createdTransaksi = await Transaksi.create(insertData);
 
-          const isDaftarUlang = is_daftar_ulang_spmb === 'true';
           const spmbBaseUrl = (req.hostname === 'localhost' || req.hostname === '127.0.0.1')
             ? 'http://localhost:5000'
             : 'https://spmb.mjic.sch.id';
@@ -285,10 +299,11 @@ module.exports = {
           return res.redirect(`${redirectBase}${separator}success=Transaksi SPMB berhasil dicatat!`);
 
         } catch (error) {
+          const detailErr = error.response?.data?.message || error.response?.data?.error || error.message;
           console.error("Gagal bayar tunggakan ke SPMB:", error.response?.data || error.message);
           // Rollback jika SPMB gagal
           if (createdTransaksi) await createdTransaksi.destroy();
-          return res.redirect(`${redirectBase}${separator}error=Gagal mencatat pembayaran di sistem SPMB. Pastikan SPMB online.`);
+          return res.redirect(`${redirectBase}${separator}error=${encodeURIComponent('Gagal mencatat pembayaran di sistem SPMB: ' + detailErr)}`);
         }
 
       } else if (jenisTransaksi === 'pengeluaran') {

@@ -824,7 +824,7 @@ async function loadSantriSpmb(lembagaId, isDaftarUlang) {
     const allData = await res.json();
     
     window.spmbTunggakanData = allData.filter(item => {
-        return item.is_daftar_ulang === isDaftarUlang && item.sisa > 0;
+        return Boolean(item.is_daftar_ulang) === isDaftarUlang && Number(item.sisa) > 0;
     });
 
     let html = '<option value="">-- Pilih Santri --</option>';
@@ -854,27 +854,33 @@ window.handleSantriSpmbChange = function(idx) {
   if (idx === "") {
     detailContainer.innerHTML = '-- Pilih Santri Terlebih Dahulu --';
     document.getElementById('nominal').value = '';
-    inputNama.disabled = true;
-    inputSatuan.disabled = true;
-    inputIsDaftarUlang.disabled = true;
+    if (inputNama) inputNama.value = '';
+    if (inputSatuan) inputSatuan.value = '';
+    if (inputIsDaftarUlang) inputIsDaftarUlang.value = '';
     return;
   }
 
   const data = window.spmbTunggakanData[idx];
   if (!data) return;
 
-  // Set hidden inputs to send to backend (pastikan atribut name selalu ada)
-  inputNama.setAttribute('name', 'nama_spmb');
-  inputNama.value = data.nama || '';
-  inputNama.disabled = false;
+  // Set hidden inputs to send to backend (pastikan atribut name selalu ada dan aktif)
+  if (inputNama) {
+    inputNama.setAttribute('name', 'nama_spmb');
+    inputNama.value = data.nama || '';
+    inputNama.disabled = false;
+  }
   
-  inputSatuan.setAttribute('name', 'satuan_pendidikan_spmb');
-  inputSatuan.value = data.satuan_pendidikan_asli || data.lembaga || '';
-  inputSatuan.disabled = false;
+  if (inputSatuan) {
+    inputSatuan.setAttribute('name', 'satuan_pendidikan_spmb');
+    inputSatuan.value = data.satuan_pendidikan_asli || data.lembaga || data.satuan_pendidikan || 'Madrasah';
+    inputSatuan.disabled = false;
+  }
   
-  inputIsDaftarUlang.setAttribute('name', 'is_daftar_ulang_spmb');
-  inputIsDaftarUlang.value = data.is_daftar_ulang ? 'true' : 'false';
-  inputIsDaftarUlang.disabled = false;
+  if (inputIsDaftarUlang) {
+    inputIsDaftarUlang.setAttribute('name', 'is_daftar_ulang_spmb');
+    inputIsDaftarUlang.value = data.is_daftar_ulang ? 'true' : 'false';
+    inputIsDaftarUlang.disabled = false;
+  }
   
   document.getElementById('nominal').value = data.sisa;
   
@@ -908,9 +914,15 @@ function resetSyncSpmbCheckboxes() {
   const cbPemasukan = document.getElementById('sync_spmb_pemasukan');
   const cbPengeluaran = document.getElementById('sync_spmb_pengeluaran');
   const syncInput = document.getElementById('sync_spmb');
+  const inputNama = document.getElementById('nama_spmb');
+  const inputSatuan = document.getElementById('satuan_pendidikan_spmb');
+  const inputIsDU = document.getElementById('is_daftar_ulang_spmb');
   if (cbPemasukan) cbPemasukan.checked = false;
   if (cbPengeluaran) cbPengeluaran.checked = false;
   if (syncInput) syncInput.value = 'false';
+  if (inputNama) inputNama.value = '';
+  if (inputSatuan) inputSatuan.value = '';
+  if (inputIsDU) inputIsDU.value = '';
 }
 
 window.updateSyncSpmbValue = function () {
@@ -968,7 +980,7 @@ window.updateSyncSpmbValue = function () {
         }
         if (inputSatuan) {
           inputSatuan.setAttribute('name', 'satuan_pendidikan_spmb');
-          inputSatuan.value = data.satuan_pendidikan_asli || data.lembaga || '';
+          inputSatuan.value = data.satuan_pendidikan_asli || data.lembaga || data.satuan_pendidikan || 'Madrasah';
           inputSatuan.disabled = false;
         }
         if (inputIsDU) {

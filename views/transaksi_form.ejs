@@ -23,6 +23,10 @@
     <form action="/admin/transaksi" method="POST" id="transactionForm" class="space-y-6">
       <!-- Opsi sinkron Pemasukan/Pengeluaran ke Tabel SIKMA di web SPMB (diisi dari checkbox di form) -->
       <input type="hidden" name="sync_spmb" id="sync_spmb" value="false">
+      <!-- Hidden inputs pembayaran SPMB (diletakkan di luar section agar tidak ikut di-disable / dihapus name-nya) -->
+      <input type="hidden" id="nama_spmb" name="nama_spmb" value="">
+      <input type="hidden" id="satuan_pendidikan_spmb" name="satuan_pendidikan_spmb" value="">
+      <input type="hidden" id="is_daftar_ulang_spmb" name="is_daftar_ulang_spmb" value="">
       
       <!-- Top Row: Date & Lembaga -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -145,11 +149,6 @@
             <div class="text-[10px] text-slate-400 font-semibold mt-1.5"><i class="bi bi-info-circle"></i> Hanya menampilkan santri dari lembaga terpilih yang masih memiliki sisa tunggakan.</div>
           </div>
           
-          <!-- Hidden inputs untuk kirim ke SIKMA controller -->
-          <input type="hidden" id="nama_spmb" name="nama_spmb" disabled>
-          <input type="hidden" id="satuan_pendidikan_spmb" name="satuan_pendidikan_spmb" disabled>
-          <input type="hidden" id="is_daftar_ulang_spmb" name="is_daftar_ulang_spmb" disabled>
-
           <!-- Detail Tunggakan SPMB -->
           <div class="col-span-1 md:col-span-2 mb-2">
             <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Rincian Tunggakan SPMB</label>
