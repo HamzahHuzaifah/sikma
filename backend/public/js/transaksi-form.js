@@ -106,6 +106,7 @@ function handleLembagaChange(lembagaId) {
   disableInputs(infakInputs);
   disableInputs(setorMadrasahInputs);
   disableInputs(spmbInputs);
+  resetSyncSpmbCheckboxes();
   
   jenisTransaksiSelect.innerHTML = '<option value="" disabled selected>-- Pilih Jenis Transaksi --</option>';
   
@@ -198,6 +199,7 @@ function handleJenisTransaksiChange(value) {
     disableInputs(infakInputs);
     disableInputs(setorMadrasahInputs);
     disableInputs(spmbInputs);
+    resetSyncSpmbCheckboxes();
 
     if (!value) return;
 
@@ -899,14 +901,40 @@ window.handleSantriSpmbChange = function(idx) {
 }
 
 // =====================================================================
-// Konfirmasi sinkron Pemasukan / Pengeluaran ke Tabel SIKMA di web SPMB
+// Sinkron Pemasukan / Pengeluaran ke Tabel Input via SIKMA di web SPMB
 // (Pembayaran Daftar Baru / Daftar Ulang SPMB tetap otomatis tersinkron)
 // =====================================================================
-(function setupSyncSpmbConfirm() {
+function resetSyncSpmbCheckboxes() {
+  const cbPemasukan = document.getElementById('sync_spmb_pemasukan');
+  const cbPengeluaran = document.getElementById('sync_spmb_pengeluaran');
+  const syncInput = document.getElementById('sync_spmb');
+  if (cbPemasukan) cbPemasukan.checked = false;
+  if (cbPengeluaran) cbPengeluaran.checked = false;
+  if (syncInput) syncInput.value = 'false';
+}
+
+window.updateSyncSpmbValue = function () {
+  const syncInput = document.getElementById('sync_spmb');
+  if (!syncInput) return;
+  const jenisEl = document.getElementById('jenisTransaksi');
+  const jenis = jenisEl ? jenisEl.value : '';
+
+  if (jenis === 'pemasukan_lain') {
+    const cb = document.getElementById('sync_spmb_pemasukan');
+    syncInput.value = (cb && cb.checked) ? 'true' : 'false';
+  } else if (jenis === 'pengeluaran') {
+    const cb = document.getElementById('sync_spmb_pengeluaran');
+    syncInput.value = (cb && cb.checked) ? 'true' : 'false';
+  } else {
+    syncInput.value = 'false';
+  }
+};
+
+(function setupFormSubmitSyncSpmb() {
   const form = document.getElementById('transactionForm');
   if (!form) return;
 
-  // Pastikan hidden input selalu ada (tidak bergantung pada view yang mungkin masih ter-cache)
+  // Pastikan hidden input selalu ada
   let syncInput = document.getElementById('sync_spmb');
   if (!syncInput) {
     syncInput = document.createElement('input');
@@ -916,8 +944,6 @@ window.handleSantriSpmbChange = function(idx) {
     syncInput.value = 'false';
     form.appendChild(syncInput);
   }
-
-  let syncDecided = false;
 
   form.addEventListener('submit', function (e) {
     const jenisEl = document.getElementById('jenisTransaksi');
@@ -961,47 +987,10 @@ window.handleSantriSpmbChange = function(idx) {
         }
         return;
       }
-      return; // Daftar Baru / Daftar Ulang SPMB: otomatis tersinkron ke SPMB tanpa konfirmasi
+      return; // Daftar Baru / Daftar Ulang SPMB: otomatis tersinkron ke SPMB
     }
 
-    if (jenis !== 'pemasukan_lain' && jenis !== 'pengeluaran') {
-      syncInput.value = 'false';
-      return;
-    }
-
-    if (syncDecided) return; // sudah dipilih, biarkan submit berjalan
-
-    e.preventDefault();
-    e.stopImmediatePropagation();
-
-    const label = jenis === 'pemasukan_lain' ? 'Pemasukan' : 'Pengeluaran';
-    const message = `Apakah transaksi ${label} ini juga ingin dicatat di "Tabel SIKMA" pada Laporan web SPMB? Pilih "Tidak" jika cukup disimpan di SIKMA saja.|Ya, Catat di SPMB|Sinkron ke Web SPMB`;
-
-    const finish = (ok) => {
-      syncInput.value = ok ? 'true' : 'false';
-      syncDecided = true;
-      HTMLFormElement.prototype.submit.call(form);
-    };
-
-    if (typeof showCustomConfirm === 'function') {
-      showCustomConfirm(message, () => finish(true), 'Ya, Catat di SPMB', () => finish(false));
-      // Ganti label tombol batal menjadi "Tidak" untuk konfirmasi ini
-      const cancelBtn = document.getElementById('custom-confirm-cancel');
-      if (cancelBtn) {
-        const oldText = cancelBtn.textContent;
-        cancelBtn.textContent = 'Tidak, SIKMA Saja';
-        const restore = () => { cancelBtn.textContent = oldText; };
-        setTimeout(() => {
-          const modal = document.getElementById('custom-confirm-modal');
-          if (!modal) return;
-          const obs = new MutationObserver(() => {
-            if (modal.classList.contains('hidden')) { restore(); obs.disconnect(); }
-          });
-          obs.observe(modal, { attributes: true, attributeFilter: ['class'] });
-        }, 0);
-      }
-    } else {
-      finish(window.confirm(message.split('|')[0]));
-    }
+    // Sinkronkan nilai hidden input sync_spmb sesuai status checkbox di form
+    window.updateSyncSpmbValue();
   }, true);
 })();
