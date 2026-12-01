@@ -188,6 +188,7 @@ function handleJenisTransaksiChange(value) {
     if (sectionTabungan) sectionTabungan.classList.add('hidden');
     if (sectionInfak) sectionInfak.classList.add('hidden');
     if (sectionSetorMadrasah) sectionSetorMadrasah.classList.add('hidden');
+    if (sectionSpmb) sectionSpmb.classList.add('hidden');
     if (rowNominal) rowNominal.classList.add('hidden');
 
     disableInputs(tagihanInputs);
@@ -196,6 +197,7 @@ function handleJenisTransaksiChange(value) {
     disableInputs(tabunganInputs);
     disableInputs(infakInputs);
     disableInputs(setorMadrasahInputs);
+    disableInputs(spmbInputs);
 
     if (!value) return;
 
@@ -859,13 +861,16 @@ window.handleSantriSpmbChange = function(idx) {
   const data = window.spmbTunggakanData[idx];
   if (!data) return;
 
-  // Set hidden inputs to send to backend
-  inputNama.value = data.nama;
+  // Set hidden inputs to send to backend (pastikan atribut name selalu ada)
+  inputNama.setAttribute('name', 'nama_spmb');
+  inputNama.value = data.nama || '';
   inputNama.disabled = false;
   
-  inputSatuan.value = data.satuan_pendidikan_asli;
+  inputSatuan.setAttribute('name', 'satuan_pendidikan_spmb');
+  inputSatuan.value = data.satuan_pendidikan_asli || data.lembaga || '';
   inputSatuan.disabled = false;
   
+  inputIsDaftarUlang.setAttribute('name', 'is_daftar_ulang_spmb');
   inputIsDaftarUlang.value = data.is_daftar_ulang ? 'true' : 'false';
   inputIsDaftarUlang.disabled = false;
   
@@ -899,20 +904,104 @@ window.handleSantriSpmbChange = function(idx) {
 // =====================================================================
 (function setupSyncSpmbConfirm() {
   const form = document.getElementById('transactionForm');
-  const syncInput = document.getElementById('sync_spmb');
-  if (!form || !syncInput) return;
+  if (!form) return;
+
+  // Pastikan hidden input selalu ada (tidak bergantung pada view yang mungkin masih ter-cache)
+  let syncInput = document.getElementById('sync_spmb');
+  if (!syncInput) {
+    syncInput = document.createElement('input');
+    syncInput.type = 'hidden';
+    syncInput.name = 'sync_spmb';
+    syncInput.id = 'sync_spmb';
+    syncInput.value = 'false';
+    form.appendChild(syncInput);
+  }
+
+  let syncDecided = false;
 
   form.addEventListener('submit', function (e) {
-    const jenis = document.getElementById('jenisTransaksi') ? document.getElementById('jenisTransaksi').value : '';
-    syncInput.value = 'false';
+    const jenisEl = document.getElementById('jenisTransaksi');
+    const jenis = jenisEl ? jenisEl.value : '';
+    console.log('SIKMA: submit transaksi, jenis =', jenis);
 
-    if (jenis === 'pemasukan_lain' || jenis === 'pengeluaran') {
-      const label = jenis === 'pemasukan_lain' ? 'Pemasukan' : 'Pengeluaran';
-      const ok = window.confirm(
-        `Apakah transaksi ${label} ini juga ingin dicatat di Tabel SIKMA pada Laporan web SPMB?\n\n` +
-        `OK = Ya, catat juga di SPMB\nBatal = Tidak, simpan di SIKMA saja`
-      );
-      syncInput.value = ok ? 'true' : 'false';
+    // Pastikan hidden inputs SPMB selalu terisi sebelum submit (tanpa menimpa nominal cicilan yang diinput admin)
+    if (jenis === 'pembayaran_daftar_baru_spmb' || jenis === 'pembayaran_daftar_ulang_spmb') {
+      syncInput.value = 'false';
+      const santriSelect = document.getElementById('santriId_spmb');
+      const idx = santriSelect ? santriSelect.value : '';
+      const inputNama = document.getElementById('nama_spmb');
+      const inputSatuan = document.getElementById('satuan_pendidikan_spmb');
+      const inputIsDU = document.getElementById('is_daftar_ulang_spmb');
+
+      if (idx !== '' && window.spmbTunggakanData && window.spmbTunggakanData[idx]) {
+        const data = window.spmbTunggakanData[idx];
+        if (inputNama) {
+          inputNama.setAttribute('name', 'nama_spmb');
+          inputNama.value = data.nama || '';
+          inputNama.disabled = false;
+        }
+        if (inputSatuan) {
+          inputSatuan.setAttribute('name', 'satuan_pendidikan_spmb');
+          inputSatuan.value = data.satuan_pendidikan_asli || data.lembaga || '';
+          inputSatuan.disabled = false;
+        }
+        if (inputIsDU) {
+          inputIsDU.setAttribute('name', 'is_daftar_ulang_spmb');
+          inputIsDU.value = data.is_daftar_ulang ? 'true' : 'false';
+          inputIsDU.disabled = false;
+        }
+      }
+
+      const namaVal = inputNama ? inputNama.value : '';
+      const satuanVal = inputSatuan ? inputSatuan.value : '';
+      if (!namaVal || !satuanVal) {
+        e.preventDefault();
+        if (typeof window.alert === 'function') {
+          window.alert('Silakan pilih Nama Santri SPMB terlebih dahulu sebelum menyimpan.');
+        }
+        return;
+      }
+      return; // Daftar Baru / Daftar Ulang SPMB: otomatis tersinkron ke SPMB tanpa konfirmasi
     }
-  });
+
+    if (jenis !== 'pemasukan_lain' && jenis !== 'pengeluaran') {
+      syncInput.value = 'false';
+      return;
+    }
+
+    if (syncDecided) return; // sudah dipilih, biarkan submit berjalan
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const label = jenis === 'pemasukan_lain' ? 'Pemasukan' : 'Pengeluaran';
+    const message = `Apakah transaksi ${label} ini juga ingin dicatat di "Tabel SIKMA" pada Laporan web SPMB? Pilih "Tidak" jika cukup disimpan di SIKMA saja.|Ya, Catat di SPMB|Sinkron ke Web SPMB`;
+
+    const finish = (ok) => {
+      syncInput.value = ok ? 'true' : 'false';
+      syncDecided = true;
+      HTMLFormElement.prototype.submit.call(form);
+    };
+
+    if (typeof showCustomConfirm === 'function') {
+      showCustomConfirm(message, () => finish(true), 'Ya, Catat di SPMB', () => finish(false));
+      // Ganti label tombol batal menjadi "Tidak" untuk konfirmasi ini
+      const cancelBtn = document.getElementById('custom-confirm-cancel');
+      if (cancelBtn) {
+        const oldText = cancelBtn.textContent;
+        cancelBtn.textContent = 'Tidak, SIKMA Saja';
+        const restore = () => { cancelBtn.textContent = oldText; };
+        setTimeout(() => {
+          const modal = document.getElementById('custom-confirm-modal');
+          if (!modal) return;
+          const obs = new MutationObserver(() => {
+            if (modal.classList.contains('hidden')) { restore(); obs.disconnect(); }
+          });
+          obs.observe(modal, { attributes: true, attributeFilter: ['class'] });
+        }, 0);
+      }
+    } else {
+      finish(window.confirm(message.split('|')[0]));
+    }
+  }, true);
 })();
